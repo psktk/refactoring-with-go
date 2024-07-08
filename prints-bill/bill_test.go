@@ -1,74 +1,53 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 )
 
 func TestCalcAmountTragedy(t *testing.T) {
-	t.Run("when audience <= 30 should return 40000.0", func(t *testing.T) {
-		want := 40000.0
-		got := calcAmountTragedy(30)
+	cases := []struct {
+		audience int
+		amount   float64
+	}{
+		{audience: 30, amount: 40000.0},
+		{audience: 31, amount: 41000.0},
+	}
 
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.amount)
+		t.Run(name, func(t *testing.T) {
+			got := calcAmountTragedy(c.audience)
 
-	t.Run("when audience = 31 should return 41000.0", func(t *testing.T) {
-		want := 41000.0
-		got := calcAmountTragedy(31)
-
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
+			if c.amount != got {
+				t.Errorf("expect %v but got %v", c.amount, got)
+			}
+		})
+	}
 }
 
 func TestCalcAmountComedy(t *testing.T) {
-	t.Run("when audience = 0 should return 30000.0", func(t *testing.T) {
-		want := 30000.0
-		got := calcAmountComedy(0)
+	cases := []struct {
+		audience int
+		amount   float64
+	}{
+		{audience: 0, amount: 30000.0},
+		{audience: 1, amount: 30300.0},
+		{audience: 20, amount: 36000.0},
+		{audience: 21, amount: 46800.0},
+		{audience: 22, amount: 47600.0},
+	}
 
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.amount)
+		t.Run(name, func(t *testing.T) {
+			got := calcAmountComedy(c.audience)
 
-	t.Run("when audience = 1 should return 30300.0", func(t *testing.T) {
-		want := 30300.0
-		got := calcAmountComedy(1)
-
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
-
-	t.Run("when audience = 20 should return 36000.0", func(t *testing.T) {
-		want := 36000.0
-		got := calcAmountComedy(20)
-
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
-
-	t.Run("when audience = 21 should return 46800.0", func(t *testing.T) {
-		want := 46800.0
-		got := calcAmountComedy(21)
-
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
-
-	t.Run("when audience = 22 should return 47600.0", func(t *testing.T) {
-		want := 47600.0
-		got := calcAmountComedy(22)
-
-		if want != got {
-			t.Errorf("expect %v but got %v", want, got)
-		}
-	})
+			if c.amount != got {
+				t.Errorf("expect %v but got %v", c.amount, got)
+			}
+		})
+	}
 }
 
 func TestPrintBill(t *testing.T) {
