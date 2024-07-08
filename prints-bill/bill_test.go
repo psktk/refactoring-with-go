@@ -6,10 +6,8 @@ import (
 
 func TestCalcAmountTragedy(t *testing.T) {
 	t.Run("when audience <= 30 should return 40000.0", func(t *testing.T) {
-		perf := Performance{Audience: 30}
-
 		want := 40000.0
-		got := calcAmountTragedy(perf)
+		got := calcAmountTragedy(30)
 
 		if want != got {
 			t.Errorf("expect %v but got %v", want, got)
@@ -17,10 +15,8 @@ func TestCalcAmountTragedy(t *testing.T) {
 	})
 
 	t.Run("when audience = 31 should return 41000.0", func(t *testing.T) {
-		perf := Performance{Audience: 31}
-
 		want := 41000.0
-		got := calcAmountTragedy(perf)
+		got := calcAmountTragedy(31)
 
 		if want != got {
 			t.Errorf("expect %v but got %v", want, got)
