@@ -26,12 +26,12 @@ func calcAmountTragedy(audience int) float64 {
 	return thisAmount
 }
 
-func calcAmountComedy(perf Performance) float64 {
+func calcAmountComedy(audience int) float64 {
 	thisAmount := 30000.0
-	if perf.Audience > 20 {
-		thisAmount += 10000 + 500*(float64(perf.Audience-20))
+	if audience > 20 {
+		thisAmount += 10000 + 500*(float64(audience-20))
 	}
-	thisAmount += 300 * float64(perf.Audience)
+	thisAmount += 300 * float64(audience)
 
 	return thisAmount
 }
@@ -43,7 +43,7 @@ func calcAmount(playType string, perf Performance) float64 {
 	case "tragedy":
 		thisAmount = calcAmountTragedy(perf.Audience)
 	case "comedy":
-		thisAmount = calcAmountComedy(perf)
+		thisAmount = calcAmountComedy(perf.Audience)
 	default:
 		panic(fmt.Sprintf("unknown type: %s", playType))
 	}
