@@ -47,14 +47,18 @@ func calcAmount(playType string, audience int) float64 {
 	}
 }
 
-func addVolumeCredits(volumeCredits float64, playType string, audience int) float64 {
-	volumeCredits += math.Max(float64(audience-30), 0)
+func calcVolumeCredits(playType string, audience int) float64 {
+	sum := math.Max(float64(audience-30), 0)
 
 	if playType == "comedy" {
-		volumeCredits += float64(audience / 5)
+		sum += float64(audience / 5)
 	}
 
-	return volumeCredits
+	return sum
+}
+
+func addVolumeCredits(volumeCredits float64, playType string, audience int) float64 {
+	return volumeCredits + calcVolumeCredits(playType, audience)
 }
 
 func statement(invoice Invoice, plays Play) string {
