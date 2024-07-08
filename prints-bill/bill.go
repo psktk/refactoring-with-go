@@ -18,22 +18,22 @@ type Invoice struct {
 }
 
 func calcAmountTragedy(audience int) float64 {
-	thisAmount := 40000.0
+	sum := 40000.0
 	if audience > 30 {
-		thisAmount += 1000 * (float64(audience - 30))
+		sum += 1000 * (float64(audience - 30))
 	}
 
-	return thisAmount
+	return sum
 }
 
 func calcAmountComedy(audience int) float64 {
-	thisAmount := 30000.0
+	sum := 30000.0
 	if audience > 20 {
-		thisAmount += 10000 + 500*(float64(audience-20))
+		sum += 10000 + 500*(float64(audience-20))
 	}
-	thisAmount += 300 * float64(audience)
+	sum += 300 * float64(audience)
 
-	return thisAmount
+	return sum
 }
 
 func calcAmount(playType string, audience int) float64 {
