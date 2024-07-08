@@ -37,18 +37,14 @@ func calcAmountComedy(audience int) float64 {
 }
 
 func calcAmount(playType string, audience int) float64 {
-	thisAmount := 0.0
-
 	switch playType {
 	case "tragedy":
-		thisAmount = calcAmountTragedy(audience)
+		return calcAmountTragedy(audience)
 	case "comedy":
-		thisAmount = calcAmountComedy(audience)
+		return calcAmountComedy(audience)
 	default:
 		panic(fmt.Sprintf("unknown type: %s", playType))
 	}
-
-	return thisAmount
 }
 
 func statement(invoice Invoice, plays Play) string {
