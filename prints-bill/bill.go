@@ -17,10 +17,10 @@ type Invoice struct {
 	Performances []Performance `json:"performances"`
 }
 
-func calcAmount(play map[string]string, perf Performance) float64 {
+func calcAmount(playType string, perf Performance) float64 {
 	thisAmount := 0.0
 
-	switch play["type"] {
+	switch playType {
 	case "tragedy":
 		thisAmount = 40000
 		if perf.Audience > 30 {
@@ -33,7 +33,7 @@ func calcAmount(play map[string]string, perf Performance) float64 {
 		}
 		thisAmount += 300 * float64(perf.Audience)
 	default:
-		panic(fmt.Sprintf("unknow type: %s", play["type"]))
+		panic(fmt.Sprintf("unknown type: %s", playType))
 	}
 
 	return thisAmount
@@ -46,7 +46,7 @@ func statement(invoice Invoice, plays Play) string {
 
 	for _, perf := range invoice.Performances {
 		play := plays[perf.PlayID]
-		thisAmount := calcAmount(play, perf)
+		thisAmount := calcAmount(play["type"], perf)
 
 		// add volume credits
 		volumeCredits += math.Max(float64(perf.Audience-30), 0)
