@@ -36,14 +36,14 @@ func calcAmountComedy(audience int) float64 {
 	return thisAmount
 }
 
-func calcAmount(playType string, perf Performance) float64 {
+func calcAmount(playType string, audience int) float64 {
 	thisAmount := 0.0
 
 	switch playType {
 	case "tragedy":
-		thisAmount = calcAmountTragedy(perf.Audience)
+		thisAmount = calcAmountTragedy(audience)
 	case "comedy":
-		thisAmount = calcAmountComedy(perf.Audience)
+		thisAmount = calcAmountComedy(audience)
 	default:
 		panic(fmt.Sprintf("unknown type: %s", playType))
 	}
@@ -58,7 +58,7 @@ func statement(invoice Invoice, plays Play) string {
 
 	for _, perf := range invoice.Performances {
 		play := plays[perf.PlayID]
-		thisAmount := calcAmount(play["type"], perf)
+		thisAmount := calcAmount(play["type"], perf.Audience)
 
 		// add volume credits
 		volumeCredits += math.Max(float64(perf.Audience-30), 0)
