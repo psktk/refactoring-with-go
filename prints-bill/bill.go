@@ -46,7 +46,7 @@ func statement(invoice Invoice, plays Play) string {
 		volumeCredits += math.Max(float64(perf.Audience-30), 0)
 		// add extra credit for every ten comedy attendees
 		if play["type"] == "comedy" {
-			volumeCredits += math.Floor(float64(perf.Audience / 5))
+			volumeCredits += float64(perf.Audience / 5)
 		}
 
 		// print line for this order
