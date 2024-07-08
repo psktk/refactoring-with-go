@@ -24,6 +24,53 @@ func TestCalcAmountTragedy(t *testing.T) {
 	})
 }
 
+func TestCalcAmountComedy(t *testing.T) {
+	t.Run("when audience = 0 should return 30000.0", func(t *testing.T) {
+		want := 30000.0
+		got := calcAmountComedy(0)
+
+		if want != got {
+			t.Errorf("expect %v but got %v", want, got)
+		}
+	})
+
+	t.Run("when audience = 1 should return 30300.0", func(t *testing.T) {
+		want := 30300.0
+		got := calcAmountComedy(1)
+
+		if want != got {
+			t.Errorf("expect %v but got %v", want, got)
+		}
+	})
+
+	t.Run("when audience = 20 should return 36000.0", func(t *testing.T) {
+		want := 36000.0
+		got := calcAmountComedy(20)
+
+		if want != got {
+			t.Errorf("expect %v but got %v", want, got)
+		}
+	})
+
+	t.Run("when audience = 21 should return 46800.0", func(t *testing.T) {
+		want := 46800.0
+		got := calcAmountComedy(21)
+
+		if want != got {
+			t.Errorf("expect %v but got %v", want, got)
+		}
+	})
+
+	t.Run("when audience = 22 should return 47600.0", func(t *testing.T) {
+		want := 47600.0
+		got := calcAmountComedy(22)
+
+		if want != got {
+			t.Errorf("expect %v but got %v", want, got)
+		}
+	})
+}
+
 func TestPrintBill(t *testing.T) {
 	inv := Invoice{
 		Customer: "Bigco",
