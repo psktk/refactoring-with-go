@@ -1,8 +1,30 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 )
+
+func TestCalcAmountTragedy(t *testing.T) {
+	cases := []struct {
+		audience int
+		amount   float64
+	}{
+		{audience: 30, amount: 40000.0},
+		{audience: 31, amount: 41000.0},
+	}
+
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.amount)
+		t.Run(name, func(t *testing.T) {
+			got := calcAmountTragedy(c.audience)
+
+			if c.amount != got {
+				t.Errorf("expect %v but got %v", c.amount, got)
+			}
+		})
+	}
+}
 
 func TestPrintBill(t *testing.T) {
 	inv := Invoice{
