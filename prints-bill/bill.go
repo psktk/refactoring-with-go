@@ -49,11 +49,11 @@ func calcAmount(playType string, audience int) float64 {
 	}
 }
 
-func calcVolumeCredits(play Play, perf Performance) float64 {
-	credits := math.Max(float64(perf.Audience-30), 0)
+func calcVolumeCredits(playType string, audience int) float64 {
+	credits := math.Max(float64(audience-30), 0)
 
-	if play.Type == "comedy" {
-		credits += float64(perf.Audience / 5)
+	if playType == "comedy" {
+		credits += float64(audience / 5)
 	}
 
 	return credits
@@ -78,7 +78,7 @@ func statement(invoice Invoice, plays []Play) string {
 		thisAmount := calcAmount(play.Type, perf.Audience)
 
 		// add volume credits
-		volumeCredits += calcVolumeCredits(play, perf)
+		volumeCredits += calcVolumeCredits(play.Type, perf.Audience)
 
 		// print line for this order
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
