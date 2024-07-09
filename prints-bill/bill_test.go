@@ -74,6 +74,32 @@ func TestBaseCredits(t *testing.T) {
 	}
 }
 
+func TestExtraCredits(t *testing.T) {
+	cases := []struct {
+		audience int
+		credits  float64
+	}{
+		{audience: 0, credits: 0.0},
+		{audience: 4, credits: 0.0},
+		{audience: 5, credits: 1.0},
+		{audience: 6, credits: 1.0},
+		{audience: 9, credits: 1.0},
+		{audience: 10, credits: 2.0},
+		{audience: 11, credits: 2.0},
+	}
+
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.credits)
+		t.Run(name, func(t *testing.T) {
+			got := extraCredits(c.audience)
+
+			if c.credits != got {
+				t.Errorf("expect %v but got %v", c.credits, got)
+			}
+		})
+	}
+}
+
 func TestPrintBill(t *testing.T) {
 	inv := Invoice{
 		Customer: "Bigco",
