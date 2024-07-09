@@ -21,15 +21,20 @@ type Invoice struct {
 	Performances []Performance `json:"performances"`
 }
 
+func calcAmountTragedy(audience int) float64 {
+	amount := 40000.0
+	if audience > 30 {
+		amount += 1000 * (float64(audience - 30))
+	}
+	return amount
+}
+
 func calcAmount(playType string, audience int) float64 {
 	amount := 0.0
 
 	switch playType {
 	case "tragedy":
-		amount = 40000
-		if audience > 30 {
-			amount += 1000 * (float64(audience - 30))
-		}
+		amount = calcAmountTragedy(audience)
 	case "comedy":
 		amount = 30000
 		if audience > 20 {
