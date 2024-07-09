@@ -26,6 +26,30 @@ func TestCalcAmountTragedy(t *testing.T) {
 	}
 }
 
+func TestCalcAmountComedy(t *testing.T) {
+	cases := []struct {
+		audience int
+		amount   float64
+	}{
+		{audience: 0, amount: 30000.0},
+		{audience: 1, amount: 30300.0},
+		{audience: 20, amount: 36000.0},
+		{audience: 21, amount: 46800.0},
+		{audience: 22, amount: 47600.0},
+	}
+
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.amount)
+		t.Run(name, func(t *testing.T) {
+			got := calcAmountComedy(c.audience)
+
+			if c.amount != got {
+				t.Errorf("expect %v but got %v", c.amount, got)
+			}
+		})
+	}
+}
+
 func TestPrintBill(t *testing.T) {
 	inv := Invoice{
 		Customer: "Bigco",
