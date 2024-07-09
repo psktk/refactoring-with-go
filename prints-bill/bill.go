@@ -22,13 +22,17 @@ type Invoice struct {
 	Performances []Performance `json:"performances"`
 }
 
+func getPlay(plays Play, id string) PlayDetail {
+	return plays[id]
+}
+
 func statement(invoice Invoice, plays Play) string {
 	totalAmount := 0.0
 	volumeCredits := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
 
 	for _, perf := range invoice.Performances {
-		play := plays[perf.PlayID]
+		play := getPlay(plays, perf.PlayID)
 		thisAmount := 0.0
 
 		switch play.Type {
