@@ -100,6 +100,30 @@ func TestExtraCredits(t *testing.T) {
 	}
 }
 
+func TestCalcVolumeCredits(t *testing.T) {
+	t.Run("when play type is NOT comedy should return base credits", func(t *testing.T) {
+		playType := "tragedy"
+		audience := 55
+
+		got := calcVolumeCredits(playType, audience)
+
+		if got != 25.0 {
+			t.Errorf("expect %v but got %v", 25.0, got)
+		}
+	})
+
+	t.Run("when play type is comedy should return credits with extra", func(t *testing.T) {
+		playType := "comedy"
+		audience := 35
+
+		got := calcVolumeCredits(playType, audience)
+
+		if got != 12.0 {
+			t.Errorf("expect %v but got %v", 12.0, got)
+		}
+	})
+}
+
 func TestPrintBill(t *testing.T) {
 	inv := Invoice{
 		Customer: "Bigco",
