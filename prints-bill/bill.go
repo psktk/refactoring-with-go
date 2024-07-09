@@ -21,6 +21,28 @@ type Invoice struct {
 	Performances []Performance `json:"performances"`
 }
 
+func calcAmount(play Play, perf Performance) float64 {
+	thisAmount := 0.0
+
+	switch play.Type {
+	case "tragedy":
+		thisAmount = 40000
+		if perf.Audience > 30 {
+			thisAmount += 1000 * (float64(perf.Audience - 30))
+		}
+	case "comedy":
+		thisAmount = 30000
+		if perf.Audience > 20 {
+			thisAmount += 10000 + 500*(float64(perf.Audience-20))
+		}
+		thisAmount += 300 * float64(perf.Audience)
+	default:
+		panic(fmt.Sprintf("unknown type: %s", play.Type))
+	}
+
+	return thisAmount
+}
+
 func getPlay(plays []Play, id string) Play {
 	for _, play := range plays {
 		if play.ID == id {
@@ -37,23 +59,7 @@ func statement(invoice Invoice, plays []Play) string {
 
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
-		thisAmount := 0.0
-
-		switch play.Type {
-		case "tragedy":
-			thisAmount = 40000
-			if perf.Audience > 30 {
-				thisAmount += 1000 * (float64(perf.Audience - 30))
-			}
-		case "comedy":
-			thisAmount = 30000
-			if perf.Audience > 20 {
-				thisAmount += 10000 + 500*(float64(perf.Audience-20))
-			}
-			thisAmount += 300 * float64(perf.Audience)
-		default:
-			panic(fmt.Sprintf("unknown type: %s", play.Type))
-		}
+		thisAmount := calcAmount(play, perf)
 
 		// add volume credits
 		volumeCredits += math.Max(float64(perf.Audience-30), 0)
