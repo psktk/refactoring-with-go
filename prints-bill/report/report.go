@@ -15,7 +15,7 @@ type Play struct {
 	Cost  float64
 }
 
-func (p Play) Print() string {
+func (p Play) HTMLTableRow() string {
 	return fmt.Sprintf(`    <tr>
         <td>%s</td>
         <td>%d</td>
@@ -48,7 +48,7 @@ func (r R) HTML() string {
 	result += `<table>` + "\n" + htmlHeader() + "\n"
 
 	for _, play := range r.Plays {
-		result += play.Print()
+		result += play.HTMLTableRow()
 	}
 
 	result += `</table>` + "\n" + htmlTotalAmount(r.TotalAmount) + "\n" +
