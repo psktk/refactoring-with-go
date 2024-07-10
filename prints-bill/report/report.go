@@ -31,6 +31,10 @@ func (r R) PrintHeader() string {
     </tr>`
 }
 
+func (r R) PrintTotalAmount(amount float64) string {
+	return fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, r.TotalAmount)
+}
+
 func (r R) HTML() string {
 	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
 	result += `<table>` + "\n" + r.PrintHeader() + "\n"
@@ -39,9 +43,8 @@ func (r R) HTML() string {
 		result += play.Print()
 	}
 
-	result += fmt.Sprintf(`</table>
-<p>Amount owed is <em>$%.2f</em></p>
-<p>you earned <em>%.0f</em> credits</p>`, r.TotalAmount, r.VolumeCredits)
+	result += `</table>` + "\n" + r.PrintTotalAmount(r.TotalAmount) + "\n" +
+		fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, r.VolumeCredits)
 
 	return result
 }
