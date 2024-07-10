@@ -23,7 +23,7 @@ func (p Play) Print() string {
     </tr>`, p.Name, p.Seats, p.Cost) + "\n"
 }
 
-func (r R) PrintHeader() string {
+func PrintHeader() string {
 	return `    <tr>
         <th>Play</th>
         <th>Seats</th>
@@ -31,24 +31,24 @@ func (r R) PrintHeader() string {
     </tr>`
 }
 
-func (r R) PrintTotalAmount(amount float64) string {
-	return fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, r.TotalAmount)
+func PrintTotalAmount(amount float64) string {
+	return fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, amount)
 }
 
-func (r R) PrintVolumeCredits(credits float64) string {
-	return fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, r.VolumeCredits)
+func PrintVolumeCredits(credits float64) string {
+	return fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, credits)
 }
 
 func (r R) HTML() string {
 	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
-	result += `<table>` + "\n" + r.PrintHeader() + "\n"
+	result += `<table>` + "\n" + PrintHeader() + "\n"
 
 	for _, play := range r.Plays {
 		result += play.Print()
 	}
 
-	result += `</table>` + "\n" + r.PrintTotalAmount(r.TotalAmount) + "\n" +
-		r.PrintVolumeCredits(r.VolumeCredits)
+	result += `</table>` + "\n" + PrintTotalAmount(r.TotalAmount) + "\n" +
+		PrintVolumeCredits(r.VolumeCredits)
 
 	return result
 }
