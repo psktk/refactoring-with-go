@@ -4,6 +4,46 @@ import (
 	"testing"
 )
 
+func TestHTMLCustomer(t *testing.T) {
+	got := htmlCustomer("Bigco")
+	want := `<h1>Statement for Bigco</h1>`
+
+	if want != got {
+		t.Errorf("expect %q but got %q", want, got)
+	}
+}
+
+func TestHTMLHeader(t *testing.T) {
+	got := htmlHeader()
+	want := `    <tr>
+        <th>Play</th>
+        <th>Seats</th>
+        <th>Cost</th>
+    </tr>`
+
+	if want != got {
+		t.Errorf("expect %q but got %q", want, got)
+	}
+}
+
+func TestHTMLTotalAmount(t *testing.T) {
+	got := htmlTotalAmount(1730.00)
+	want := `<p>Amount owed is <em>$1730.00</em></p>`
+
+	if want != got {
+		t.Errorf("expect %q but got %q", want, got)
+	}
+}
+
+func TestHTMLVolumeCredits(t *testing.T) {
+	got := htmlVolumeCredits(47.00)
+	want := `<p>you earned <em>47</em> credits</p>`
+
+	if want != got {
+		t.Errorf("expect %q but got %q", want, got)
+	}
+}
+
 func TestHTML(t *testing.T) {
 	r := R{
 		Customer: "Bigco",
