@@ -78,23 +78,17 @@ func getPlay(plays []Play, id string) Play {
 	return Play{}
 }
 
-func statement(invoice Invoice, plays []Play) string {
-	var r report.R
-
+func statement(invoice Invoice, plays []Play) (r report.R) {
 	totalAmount := 0.0
 	volumeCredits := 0.0
-	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
 	r.Customer = invoice.Customer
 
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
 		thisAmount := calcAmount(play.Type, perf.Audience)
 
-		// add volume credits
 		volumeCredits += calcVolumeCredits(play.Type, perf.Audience)
 
-		// print line for this order
-		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
 		r.Plays = append(r.Plays, report.Play{
 			Name:  play.Name,
 			Seats: perf.Audience,
@@ -102,12 +96,10 @@ func statement(invoice Invoice, plays []Play) string {
 		})
 		totalAmount += thisAmount
 	}
-	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount/100)
-	result += fmt.Sprintf("you earned %.0f credits\n", volumeCredits)
+
 	r.TotalAmount = totalAmount / 100
 	r.VolumeCredits = volumeCredits
-	fmt.Println(r.HTML())
-	return result
+	return r
 }
 
 func main() {
@@ -125,5 +117,8 @@ func main() {
 	}
 
 	bill := statement(inv, plays)
-	fmt.Println(bill)
+	fmt.Println("--- Plain Text ---")
+	fmt.Println(bill.Text())
+	fmt.Println("--- HTML ---")
+	fmt.Println(bill.HTML())
 }

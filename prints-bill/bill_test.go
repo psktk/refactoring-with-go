@@ -138,7 +138,7 @@ func TestPrintBill(t *testing.T) {
 		{ID: "othello", Name: "Othello", Type: "tragedy"},
 	}
 
-	bill := statement(inv, plays)
+	bill := statement(inv, plays).Text()
 
 	exp := `Statement for Bigco
   Hamlet: $650.00 (55 seats)
