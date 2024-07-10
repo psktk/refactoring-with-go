@@ -23,6 +23,10 @@ func (p Play) Print() string {
     </tr>`, p.Name, p.Seats, p.Cost) + "\n"
 }
 
+func htmlCustomer(customer string) string {
+	return fmt.Sprintf(`<h1>Statement for %s</h1>`, customer)
+}
+
 func htmlHeader() string {
 	return `    <tr>
         <th>Play</th>
@@ -40,7 +44,7 @@ func htmlVolumeCredits(credits float64) string {
 }
 
 func (r R) HTML() string {
-	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
+	result := htmlCustomer(r.Customer) + "\n"
 	result += `<table>` + "\n" + htmlHeader() + "\n"
 
 	for _, play := range r.Plays {
