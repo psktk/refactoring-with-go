@@ -23,14 +23,17 @@ func (p Play) Print() string {
     </tr>`, p.Name, p.Seats, p.Cost) + "\n"
 }
 
-func (r R) HTML() string {
-	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
-	result += `<table>
-    <tr>
+func (r R) PrintHeader() string {
+	return `    <tr>
         <th>Play</th>
         <th>Seats</th>
         <th>Cost</th>
-    </tr>` + "\n"
+    </tr>`
+}
+
+func (r R) HTML() string {
+	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
+	result += `<table>` + "\n" + r.PrintHeader() + "\n"
 
 	for _, play := range r.Plays {
 		result += play.Print()
