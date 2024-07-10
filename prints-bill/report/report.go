@@ -35,6 +35,10 @@ func (r R) PrintTotalAmount(amount float64) string {
 	return fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, r.TotalAmount)
 }
 
+func (r R) PrintVolumeCredits(credits float64) string {
+	return fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, r.VolumeCredits)
+}
+
 func (r R) HTML() string {
 	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
 	result += `<table>` + "\n" + r.PrintHeader() + "\n"
@@ -44,7 +48,7 @@ func (r R) HTML() string {
 	}
 
 	result += `</table>` + "\n" + r.PrintTotalAmount(r.TotalAmount) + "\n" +
-		fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, r.VolumeCredits)
+		r.PrintVolumeCredits(r.VolumeCredits)
 
 	return result
 }
