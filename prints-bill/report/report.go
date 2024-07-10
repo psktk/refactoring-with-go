@@ -20,20 +20,17 @@ func (p Play) Print() string {
         <td>%s</td>
         <td>%d</td>
         <td>$%.2f</td>
-    </tr>
-`, p.Name, p.Seats, p.Cost)
+    </tr>`, p.Name, p.Seats, p.Cost) + "\n"
 }
 
 func (r R) HTML() string {
-	result := fmt.Sprintf(`<h1>Statement for %s</h1>
-`, r.Customer)
+	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, r.Customer) + "\n"
 	result += `<table>
     <tr>
         <th>Play</th>
         <th>Seats</th>
         <th>Cost</th>
-    </tr>
-`
+    </tr>` + "\n"
 
 	for _, play := range r.Plays {
 		result += play.Print()
