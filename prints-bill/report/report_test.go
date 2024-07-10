@@ -4,6 +4,21 @@ import (
 	"testing"
 )
 
+func TestPlayHTMLTableRow(t *testing.T) {
+	p := Play{Name: "Hamlet", Seats: 55, Cost: 650.00}
+
+	got := p.HTMLTableRow()
+	want := `    <tr>
+        <td>Hamlet</td>
+        <td>55</td>
+        <td>$650.00</td>
+    </tr>` + "\n"
+
+	if want != got {
+		t.Errorf("expect %q but got %q", want, got)
+	}
+}
+
 func TestHTMLCustomer(t *testing.T) {
 	got := htmlCustomer("Bigco")
 	want := `<h1>Statement for Bigco</h1>`
