@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"math"
+
+	"github.com/anuchito/bill/report"
 )
 
 type Play struct {
@@ -77,9 +79,12 @@ func getPlay(plays []Play, id string) Play {
 }
 
 func statement(invoice Invoice, plays []Play) string {
+	var r report.R
+
 	totalAmount := 0.0
 	volumeCredits := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
+	r.Customer = invoice.Customer
 
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
@@ -90,10 +95,18 @@ func statement(invoice Invoice, plays []Play) string {
 
 		// print line for this order
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
+		r.Plays = append(r.Plays, report.Play{
+			Name:  play.Name,
+			Seats: perf.Audience,
+			Cost:  thisAmount / 100,
+		})
 		totalAmount += thisAmount
 	}
 	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount/100)
 	result += fmt.Sprintf("you earned %.0f credits\n", volumeCredits)
+	r.TotalAmount = totalAmount / 100
+	r.VolumeCredits = volumeCredits
+	fmt.Println(r.HTML())
 	return result
 }
 
