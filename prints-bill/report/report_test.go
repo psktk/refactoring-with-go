@@ -101,3 +101,28 @@ func TestHTML(t *testing.T) {
 		t.Errorf("expect %q but got %q", exp, r.HTML())
 	}
 }
+
+func TestText(t *testing.T) {
+	r := R{
+		Customer: "Bigco",
+		Plays: []Play{
+			{Name: "Hamlet", Seats: 55, Cost: 650.00},
+			{Name: "As You Like It", Seats: 35, Cost: 580.00},
+			{Name: "Othello", Seats: 40, Cost: 500.00},
+		},
+		TotalAmount:   1730.00,
+		VolumeCredits: 47,
+	}
+
+	exp := `Statement for Bigco
+  Hamlet: $650.00 (55 seats)
+  As You Like It: $580.00 (35 seats)
+  Othello: $500.00 (40 seats)
+Amount owed is $1730.00
+you earned 47 credits
+`
+
+	if exp != r.Text() {
+		t.Errorf("expect %q but got %q", exp, r.Text())
+	}
+}

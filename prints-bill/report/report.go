@@ -15,6 +15,10 @@ type Play struct {
 	Cost  float64
 }
 
+func (p Play) Text() string {
+	return fmt.Sprintf("  %s: $%.2f (%d seats)\n", p.Name, p.Cost, p.Seats)
+}
+
 func (p Play) HTMLTableRow() string {
 	return fmt.Sprintf(`    <tr>
         <td>%s</td>
@@ -53,6 +57,19 @@ func (r R) HTML() string {
 
 	result += `</table>` + "\n" + htmlTotalAmount(r.TotalAmount) + "\n" +
 		htmlVolumeCredits(r.VolumeCredits)
+
+	return result
+}
+
+func (r R) Text() string {
+	result := fmt.Sprintf("Statement for %s\n", r.Customer)
+
+	for _, play := range r.Plays {
+		result += play.Text()
+	}
+
+	result += fmt.Sprintf("Amount owed is $%.2f\n", r.TotalAmount)
+	result += fmt.Sprintf("you earned %.0f credits\n", r.VolumeCredits)
 
 	return result
 }
