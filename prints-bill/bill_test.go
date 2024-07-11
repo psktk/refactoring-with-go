@@ -13,9 +13,9 @@ func TestPrintBill(t *testing.T) {
 			{PlayID: "othello", Audience: 40},
 		}}
 	plays := []Play{
-		{ID: "hamlet", Name: "Hamlet", Type: "tragedy"},
-		{ID: "as-like", Name: "As You Like It", Type: "comedy"},
-		{ID: "othello", Name: "Othello", Type: "tragedy"},
+		Tragedy{id: "hamlet", name: "Hamlet"},
+		Comedy{id: "as-like", name: "As You Like It"},
+		Tragedy{id: "othello", name: "Othello"},
 	}
 
 	bill := statement(inv, plays)

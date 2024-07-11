@@ -5,10 +5,54 @@ import (
 	"math"
 )
 
-type Play struct {
-	ID   string
-	Name string
-	Type string
+type Play interface {
+	ID() string
+	Name() string
+	Amount(audience int) float64
+	VolumeCredits(audience int) float64
+}
+
+type Tragedy struct {
+	id   string
+	name string
+}
+
+func (t Tragedy) ID() string { return t.id }
+
+func (t Tragedy) Name() string { return t.name }
+
+func (t Tragedy) Amount(audience int) (a float64) {
+	a = 40000
+	if audience > 30 {
+		a += 1000 * (float64(audience - 30))
+	}
+	return
+}
+
+func (t Tragedy) VolumeCredits(audience int) float64 {
+	return math.Max(float64(audience-30), 0)
+}
+
+type Comedy struct {
+	id   string
+	name string
+}
+
+func (c Comedy) ID() string { return c.id }
+
+func (c Comedy) Name() string { return c.name }
+
+func (c Comedy) Amount(audience int) (a float64) {
+	a = 30000
+	if audience > 20 {
+		a += 10000 + 500*(float64(audience-20))
+	}
+	a += 300 * float64(audience)
+	return
+}
+
+func (c Comedy) VolumeCredits(audience int) float64 {
+	return math.Max(float64(audience-30), 0) + float64(audience/5)
 }
 
 type Performance struct {
@@ -23,40 +67,11 @@ type Invoice struct {
 
 func getPlay(plays []Play, id string) Play {
 	for _, p := range plays {
-		if p.ID == id {
+		if p.ID() == id {
 			return p
 		}
 	}
-	return Play{}
-}
-
-func calcAmount(play Play, perf Performance) (thisAmount float64) {
-	switch play.Type {
-	case "tragedy":
-		thisAmount = 40000
-		if perf.Audience > 30 {
-			thisAmount += 1000 * (float64(perf.Audience - 30))
-		}
-	case "comedy":
-		thisAmount = 30000
-		if perf.Audience > 20 {
-			thisAmount += 10000 + 500*(float64(perf.Audience-20))
-		}
-		thisAmount += 300 * float64(perf.Audience)
-	default:
-		panic(fmt.Sprintf("unknown type: %s", play.Type))
-	}
-	return
-}
-
-func calcVolumeCredits(play Play, perf Performance) (volumeCredits float64) {
-	volumeCredits = math.Max(float64(perf.Audience-30), 0)
-
-	if play.Type == "comedy" {
-		volumeCredits += float64(perf.Audience / 5)
-	}
-
-	return
+	return nil
 }
 
 func statement(invoice Invoice, plays []Play) string {
@@ -66,13 +81,13 @@ func statement(invoice Invoice, plays []Play) string {
 
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
-		thisAmount := calcAmount(play, perf)
+		thisAmount := play.Amount(perf.Audience)
 
 		// add volume credits
-		volumeCredits += calcVolumeCredits(play, perf)
+		volumeCredits += play.VolumeCredits(perf.Audience)
 
 		// print line for this order
-		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
+		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name(), thisAmount/100, perf.Audience)
 		totalAmount += thisAmount
 	}
 	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount/100)
@@ -89,9 +104,9 @@ func main() {
 			{PlayID: "othello", Audience: 40},
 		}}
 	plays := []Play{
-		{ID: "hamlet", Name: "Hamlet", Type: "tragedy"},
-		{ID: "as-like", Name: "As You Like It", Type: "comedy"},
-		{ID: "othello", Name: "Othello", Type: "tragedy"},
+		Tragedy{id: "hamlet", name: "Hamlet"},
+		Comedy{id: "as-like", name: "As You Like It"},
+		Tragedy{id: "othello", name: "Othello"},
 	}
 
 	bill := statement(inv, plays)
