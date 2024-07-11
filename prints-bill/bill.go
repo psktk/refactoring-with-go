@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 )
 
 type Performance struct {
@@ -13,10 +12,6 @@ type Performance struct {
 type Invoice struct {
 	Customer     string        `json:"customer"`
 	Performances []Performance `json:"performances"`
-}
-
-func baseCredits(audience int) float64 {
-	return math.Max(float64(audience-30), 0)
 }
 
 func getPlay(plays []Play, id string) Play {

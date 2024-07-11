@@ -1,5 +1,7 @@
 package main
 
+import "math"
+
 type Play interface {
 	ID() string
 	Name() string
@@ -48,4 +50,8 @@ func (c Comedy) Amount(audience int) (a float64) {
 
 func (c Comedy) VolumeCredits(audience int) float64 {
 	return baseCredits(audience) + float64(audience/5)
+}
+
+func baseCredits(audience int) float64 {
+	return math.Max(float64(audience-30), 0)
 }
