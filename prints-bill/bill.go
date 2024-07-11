@@ -78,18 +78,18 @@ func getPlay(plays []Play, id string) Play {
 	return nil
 }
 
-func totalAmount(invoice Invoice, plays []Play) (totalAmount float64) {
+func totalAmount(invoice Invoice, plays []Play) (total float64) {
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
-		totalAmount += play.Amount(perf.Audience)
+		total += play.Amount(perf.Audience)
 	}
 	return
 }
 
-func totalCredits(invoice Invoice, plays []Play) (volumeCredits float64) {
+func totalCredits(invoice Invoice, plays []Play) (total float64) {
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
-		volumeCredits += play.VolumeCredits(perf.Audience)
+		total += play.VolumeCredits(perf.Audience)
 	}
 	return
 }
