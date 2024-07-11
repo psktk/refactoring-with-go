@@ -49,9 +49,13 @@ func (c Comedy) Amount(audience int) (a float64) {
 }
 
 func (c Comedy) VolumeCredits(audience int) float64 {
-	return baseCredits(audience) + float64(audience/5)
+	return baseCredits(audience) + extraCredits(audience)
 }
 
 func baseCredits(audience int) float64 {
 	return math.Max(float64(audience-30), 0)
+}
+
+func extraCredits(audience int) float64 {
+	return float64(audience / 5)
 }
