@@ -56,6 +56,14 @@ func (p Product) PlainText() string {
 	return fmt.Sprintf("  %s: $%.2f (%d seats)\n", p.Name, p.Cost, p.Seats)
 }
 
+func (p Product) HTML() string {
+	return fmt.Sprintf(`    <tr>
+        <td>%s</td>
+        <td>%d</td>
+        <td>$%.2f</td>
+    </tr>`, p.Name, p.Seats, p.Cost)
+}
+
 func (b Bill) PlainText() string {
 	result := fmt.Sprintf("Statement for %s\n", b.Customer)
 
@@ -65,6 +73,26 @@ func (b Bill) PlainText() string {
 
 	result += fmt.Sprintf("Amount owed is $%.2f\n", b.TotalAmount)
 	result += fmt.Sprintf("you earned %.0f credits\n", b.TotalCredits)
+
+	return result
+}
+
+func (b Bill) HTML() string {
+	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, b.Customer) + "\n"
+	result += `<table>
+    <tr>
+        <th>Play</th>
+        <th>Seats</th>
+        <th>Cost</th>
+    </tr>` + "\n"
+
+	for _, p := range b.Products {
+		result += p.HTML() + "\n"
+	}
+
+	result += fmt.Sprintln("</table>")
+	result += fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, b.TotalAmount) + "\n"
+	result += fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, b.TotalCredits)
 
 	return result
 }
@@ -104,4 +132,5 @@ func main() {
 
 	bill := statement(inv, plays)
 	fmt.Println(bill.PlainText())
+	fmt.Println(bill.HTML())
 }
