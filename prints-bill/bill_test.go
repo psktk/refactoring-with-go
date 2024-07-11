@@ -12,10 +12,10 @@ func TestPrintBill(t *testing.T) {
 			{PlayID: "as-like", Audience: 35},
 			{PlayID: "othello", Audience: 40},
 		}}
-	plays := map[string]PlayDetail{
-		"hamlet":  {Name: "Hamlet", Type: "tragedy"},
-		"as-like": {Name: "As You Like It", Type: "comedy"},
-		"othello": {Name: "Othello", Type: "tragedy"},
+	plays := []Play{
+		{ID: "hamlet", Name: "Hamlet", Type: "tragedy"},
+		{ID: "as-like", Name: "As You Like It", Type: "comedy"},
+		{ID: "othello", Name: "Othello", Type: "tragedy"},
 	}
 
 	bill := statement(inv, plays)

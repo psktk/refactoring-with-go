@@ -5,9 +5,8 @@ import (
 	"math"
 )
 
-type Play map[string]PlayDetail
-
-type PlayDetail struct {
+type Play struct {
+	ID   string
 	Name string
 	Type string
 }
@@ -22,11 +21,16 @@ type Invoice struct {
 	Performances []Performance `json:"performances"`
 }
 
-func getPlay(plays Play, id string) PlayDetail {
-	return plays[id]
+func getPlay(plays []Play, id string) Play {
+	for _, p := range plays {
+		if p.ID == id {
+			return p
+		}
+	}
+	return Play{}
 }
 
-func statement(invoice Invoice, plays Play) string {
+func statement(invoice Invoice, plays []Play) string {
 	totalAmount := 0.0
 	volumeCredits := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
@@ -75,10 +79,10 @@ func main() {
 			{PlayID: "as-like", Audience: 35},
 			{PlayID: "othello", Audience: 40},
 		}}
-	plays := map[string]PlayDetail{
-		"hamlet":  {Name: "Hamlet", Type: "tragedy"},
-		"as-like": {Name: "As You Like It", Type: "comedy"},
-		"othello": {Name: "Othello", Type: "tragedy"},
+	plays := []Play{
+		{ID: "hamlet", Name: "Hamlet", Type: "tragedy"},
+		{ID: "as-like", Name: "As You Like It", Type: "comedy"},
+		{ID: "othello", Name: "Othello", Type: "tragedy"},
 	}
 
 	bill := statement(inv, plays)
