@@ -30,7 +30,7 @@ func (t Tragedy) Amount(audience int) (a float64) {
 }
 
 func (t Tragedy) VolumeCredits(audience int) float64 {
-	return math.Max(float64(audience-30), 0)
+	return baseCredits(audience)
 }
 
 type Comedy struct {
@@ -52,7 +52,7 @@ func (c Comedy) Amount(audience int) (a float64) {
 }
 
 func (c Comedy) VolumeCredits(audience int) float64 {
-	return math.Max(float64(audience-30), 0) + float64(audience/5)
+	return baseCredits(audience) + float64(audience/5)
 }
 
 type Performance struct {
@@ -63,6 +63,10 @@ type Performance struct {
 type Invoice struct {
 	Customer     string        `json:"customer"`
 	Performances []Performance `json:"performances"`
+}
+
+func baseCredits(audience int) float64 {
+	return math.Max(float64(audience-30), 0)
 }
 
 func getPlay(plays []Play, id string) Play {
