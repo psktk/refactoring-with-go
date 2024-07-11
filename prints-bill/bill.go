@@ -78,6 +78,14 @@ func getPlay(plays []Play, id string) Play {
 	return nil
 }
 
+func totalAmount(invoice Invoice, plays []Play) (totalAmount float64) {
+	for _, perf := range invoice.Performances {
+		play := getPlay(plays, perf.PlayID)
+		totalAmount += play.Amount(perf.Audience)
+	}
+	return
+}
+
 func totalCredits(invoice Invoice, plays []Play) (volumeCredits float64) {
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
@@ -87,7 +95,6 @@ func totalCredits(invoice Invoice, plays []Play) (volumeCredits float64) {
 }
 
 func statement(invoice Invoice, plays []Play) string {
-	totalAmount := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
 
 	for _, perf := range invoice.Performances {
@@ -96,9 +103,8 @@ func statement(invoice Invoice, plays []Play) string {
 
 		// print line for this order
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name(), thisAmount/100, perf.Audience)
-		totalAmount += thisAmount
 	}
-	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount/100)
+	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount(invoice, plays)/100)
 	result += fmt.Sprintf("you earned %.0f credits\n", totalCredits(invoice, plays))
 	return result
 }
