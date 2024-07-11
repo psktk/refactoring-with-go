@@ -39,19 +39,53 @@ func totalCredits(invoice Invoice, plays []Play) (total float64) {
 	return
 }
 
-func statement(invoice Invoice, plays []Play) string {
-	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
+type Bill struct {
+	Customer     string
+	Products     []Product
+	TotalAmount  float64
+	TotalCredits float64
+}
 
+type Product struct {
+	Name  string
+	Seats int
+	Cost  float64
+}
+
+func (p Product) PlainText() string {
+	return fmt.Sprintf("  %s: $%.2f (%d seats)\n", p.Name, p.Cost, p.Seats)
+}
+
+func (b Bill) PlainText() string {
+	result := fmt.Sprintf("Statement for %s\n", b.Customer)
+
+	for _, p := range b.Products {
+		result += p.PlainText()
+	}
+
+	result += fmt.Sprintf("Amount owed is $%.2f\n", b.TotalAmount)
+	result += fmt.Sprintf("you earned %.0f credits\n", b.TotalCredits)
+
+	return result
+}
+
+func statement(invoice Invoice, plays []Play) (bill Bill) {
+	bill.Customer = invoice.Customer
+
+	products := []Product{}
 	for _, perf := range invoice.Performances {
 		play := getPlay(plays, perf.PlayID)
-		thisAmount := play.Amount(perf.Audience)
-
-		// print line for this order
-		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name(), thisAmount/100, perf.Audience)
+		products = append(products, Product{
+			Name:  play.Name(),
+			Seats: perf.Audience,
+			Cost:  play.Amount(perf.Audience) / 100,
+		})
 	}
-	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount(invoice, plays)/100)
-	result += fmt.Sprintf("you earned %.0f credits\n", totalCredits(invoice, plays))
-	return result
+
+	bill.Products = products
+	bill.TotalAmount = totalAmount(invoice, plays) / 100
+	bill.TotalCredits = totalCredits(invoice, plays)
+	return
 }
 
 func main() {
@@ -69,5 +103,5 @@ func main() {
 	}
 
 	bill := statement(inv, plays)
-	fmt.Println(bill)
+	fmt.Println(bill.PlainText())
 }
