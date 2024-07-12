@@ -58,11 +58,15 @@ func baseCredits(audience int) float64 {
 	return math.Max(float64(audience-30), 0)
 }
 
+func extraCredits(audience int) float64 {
+	return float64(audience / 5)
+}
+
 func calcCredits(playType string, audience int) float64 {
 	credits := baseCredits(audience)
 
 	if playType == "comedy" {
-		credits += float64(audience / 5)
+		credits += extraCredits(audience)
 	}
 
 	return credits
