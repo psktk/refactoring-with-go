@@ -31,8 +31,9 @@ Amount owed is $1730.00
 you earned 47 credits
 `
 
-	if exp != bill {
-		t.Errorf("expect %q but got %q", exp, bill)
+	got := plainText(bill)
+	if exp != got {
+		t.Errorf("expect %q but got %q", exp, got)
 	}
 }
 

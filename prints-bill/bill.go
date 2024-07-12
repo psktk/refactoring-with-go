@@ -114,7 +114,7 @@ func plainText(bill Bill) string {
 	return result
 }
 
-func statement(invoice Invoice, plays Plays) string {
+func statement(invoice Invoice, plays Plays) Bill {
 	bill := Bill{Customer: invoice.Customer}
 	products := []Product{}
 
@@ -132,7 +132,7 @@ func statement(invoice Invoice, plays Plays) string {
 	bill.Products = products
 	bill.TotalAmount = totalAmount(products)
 	bill.TotalCredits = totalCredits(products)
-	return plainText(bill)
+	return bill
 }
 
 func main() {
@@ -150,5 +150,5 @@ func main() {
 	}
 
 	bill := statement(inv, plays)
-	fmt.Println(bill)
+	fmt.Println(plainText(bill))
 }
