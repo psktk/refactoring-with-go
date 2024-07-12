@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestPrintBill(t *testing.T) {
@@ -131,4 +133,14 @@ func TestExtraCredits(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestTotalAmount(t *testing.T) {
+	products := []Product{
+		{Amount: 1.0},
+		{Amount: 2.0},
+		{Amount: 3.0},
+	}
+
+	assert.Equal(t, 6.0, totalAmount(products))
 }
