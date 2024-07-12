@@ -68,37 +68,12 @@ func calcAmountComedy(audience int) float64 {
 	return amount
 }
 
-func calcAmount(playType string, audience int) float64 {
-	amount := 0.0
-
-	switch playType {
-	case "tragedy":
-		amount = calcAmountTragedy(audience)
-	case "comedy":
-		amount = calcAmountComedy(audience)
-	default:
-		panic(fmt.Sprintf("unknown type: %s", playType))
-	}
-
-	return amount
-}
-
 func baseCredits(audience int) float64 {
 	return math.Max(float64(audience-30), 0)
 }
 
 func extraCredits(audience int) float64 {
 	return float64(audience / 5)
-}
-
-func calcCredits(playType string, audience int) float64 {
-	credits := baseCredits(audience)
-
-	if playType == "comedy" {
-		credits += extraCredits(audience)
-	}
-
-	return credits
 }
 
 type Bill struct {
