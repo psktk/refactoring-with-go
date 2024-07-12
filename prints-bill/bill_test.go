@@ -82,3 +82,27 @@ func TestCalcAmountComedy(t *testing.T) {
 		})
 	}
 }
+
+func TestBaseCredits(t *testing.T) {
+	cases := []struct {
+		audience int
+		credits  float64
+	}{
+		{audience: 0, credits: 0.0},
+		{audience: 29, credits: 0.0},
+		{audience: 30, credits: 0.0},
+		{audience: 31, credits: 1.0},
+		{audience: 32, credits: 2.0},
+	}
+
+	for _, c := range cases {
+		name := fmt.Sprintf("when audience = %v should return %0.1f", c.audience, c.credits)
+		t.Run(name, func(t *testing.T) {
+			got := baseCredits(c.audience)
+
+			if c.credits != got {
+				t.Errorf("expect %v but got %v", c.credits, got)
+			}
+		})
+	}
+}
