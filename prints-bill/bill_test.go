@@ -155,3 +155,26 @@ func TestTotalCredits(t *testing.T) {
 
 	assert.Equal(t, 47.0, totalCredits(products))
 }
+
+func TestPlainText(t *testing.T) {
+	bill := Bill{
+		Customer: "Bigco",
+		Products: []Product{
+			{Name: "Hamlet", Type: "tragedy", Audience: 55, Amount: 65000.0, Credits: 47.0},
+			{Name: "As You Like It", Type: "comedy", Audience: 35, Amount: 58000.0, Credits: 0},
+			{Name: "Othello", Type: "tragedy", Audience: 40, Amount: 50000.0, Credits: 0},
+		},
+		TotalAmount:  173000.0,
+		TotalCredits: 47.0,
+	}
+
+	exp := `Statement for Bigco
+  Hamlet: $650.00 (55 seats)
+  As You Like It: $580.00 (35 seats)
+  Othello: $500.00 (40 seats)
+Amount owed is $1730.00
+you earned 47 credits
+`
+
+	assert.Equal(t, exp, plainText(bill))
+}
