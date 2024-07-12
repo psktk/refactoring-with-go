@@ -72,10 +72,19 @@ func calcCredits(playType string, audience int) float64 {
 	return credits
 }
 
+type Product struct {
+	Name     string
+	Type     string
+	Audience int
+	Amount   float64
+	Credits  float64
+}
+
 func statement(invoice Invoice, plays Plays) string {
 	totalAmount := 0.0
 	volumeCredits := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
+	products := []Product{}
 
 	for _, perf := range invoice.Performances {
 		play := plays[perf.PlayID]
@@ -87,6 +96,14 @@ func statement(invoice Invoice, plays Plays) string {
 		// print line for this order
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
 		totalAmount += thisAmount
+
+		products = append(products, Product{
+			Name:     play.Name,
+			Type:     play.Type,
+			Audience: perf.Audience,
+			Amount:   thisAmount,
+			Credits:  calcCredits(play.Type, perf.Audience),
+		})
 	}
 	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount/100)
 	result += fmt.Sprintf("you earned %.0f credits\n", volumeCredits)
