@@ -144,3 +144,13 @@ func TestTotalAmount(t *testing.T) {
 
 	assert.Equal(t, 6.0, totalAmount(products))
 }
+
+func TestTotalCredits(t *testing.T) {
+	products := []Product{
+		{Type: "tragedy", Audience: 55},
+		{Type: "comedy", Audience: 35},
+		{Type: "tragedy", Audience: 40},
+	}
+
+	assert.Equal(t, 47.0, totalCredits(products))
+}
