@@ -7,9 +7,38 @@ import (
 
 type Plays map[string]Play
 
-type Play struct {
-	Name string
-	Type string
+type Play interface {
+	Name() string
+	Amount(audience int) float64
+	Credits(audience int) float64
+}
+
+type Tragedy struct {
+	name string
+}
+
+func (t Tragedy) Name() string { return t.name }
+
+func (t Tragedy) Amount(audience int) float64 {
+	return calcAmountTragedy(audience)
+}
+
+func (t Tragedy) Credits(audience int) float64 {
+	return baseCredits(audience)
+}
+
+type Comedy struct {
+	name string
+}
+
+func (c Comedy) Name() string { return c.name }
+
+func (c Comedy) Amount(audience int) float64 {
+	return calcAmountComedy(audience)
+}
+
+func (c Comedy) Credits(audience int) float64 {
+	return baseCredits(audience) + extraCredits(audience)
 }
 
 type Performance struct {
@@ -81,7 +110,6 @@ type Bill struct {
 
 type Product struct {
 	Name     string
-	Type     string
 	Audience int
 	Amount   float64
 	Credits  float64
@@ -96,7 +124,7 @@ func totalAmount(products []Product) (sum float64) {
 
 func totalCredits(products []Product) (sum float64) {
 	for _, p := range products {
-		sum += calcCredits(p.Type, p.Audience)
+		sum += p.Credits
 	}
 	return
 }
@@ -145,11 +173,10 @@ func statement(invoice Invoice, plays Plays) Bill {
 	for _, perf := range invoice.Performances {
 		play := plays[perf.PlayID]
 		products = append(products, Product{
-			Name:     play.Name,
-			Type:     play.Type,
+			Name:     play.Name(),
 			Audience: perf.Audience,
-			Amount:   calcAmount(play.Type, perf.Audience),
-			Credits:  calcCredits(play.Type, perf.Audience),
+			Amount:   play.Amount(perf.Audience),
+			Credits:  play.Credits(perf.Audience),
 		})
 	}
 
@@ -168,9 +195,9 @@ func main() {
 			{PlayID: "othello", Audience: 40},
 		}}
 	plays := Plays{
-		"hamlet":  {Name: "Hamlet", Type: "tragedy"},
-		"as-like": {Name: "As You Like It", Type: "comedy"},
-		"othello": {Name: "Othello", Type: "tragedy"},
+		"hamlet":  Tragedy{name: "Hamlet"},
+		"as-like": Comedy{name: "As You Like It"},
+		"othello": Tragedy{name: "Othello"},
 	}
 
 	bill := statement(inv, plays)

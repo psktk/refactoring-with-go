@@ -16,9 +16,9 @@ func TestPrintBill(t *testing.T) {
 			{PlayID: "othello", Audience: 40},
 		}}
 	plays := Plays{
-		"hamlet":  {Name: "Hamlet", Type: "tragedy"},
-		"as-like": {Name: "As You Like It", Type: "comedy"},
-		"othello": {Name: "Othello", Type: "tragedy"},
+		"hamlet":  Tragedy{name: "Hamlet"},
+		"as-like": Comedy{name: "As You Like It"},
+		"othello": Tragedy{name: "Othello"},
 	}
 
 	bill := statement(inv, plays)
@@ -148,9 +148,9 @@ func TestTotalAmount(t *testing.T) {
 
 func TestTotalCredits(t *testing.T) {
 	products := []Product{
-		{Type: "tragedy", Audience: 55},
-		{Type: "comedy", Audience: 35},
-		{Type: "tragedy", Audience: 40},
+		{Credits: 12.0},
+		{Credits: 14.0},
+		{Credits: 21.0},
 	}
 
 	assert.Equal(t, 47.0, totalCredits(products))
@@ -160,9 +160,9 @@ func TestPlainText(t *testing.T) {
 	bill := Bill{
 		Customer: "Bigco",
 		Products: []Product{
-			{Name: "Hamlet", Type: "tragedy", Audience: 55, Amount: 65000.0, Credits: 47.0},
-			{Name: "As You Like It", Type: "comedy", Audience: 35, Amount: 58000.0, Credits: 0},
-			{Name: "Othello", Type: "tragedy", Audience: 40, Amount: 50000.0, Credits: 0},
+			{Name: "Hamlet", Audience: 55, Amount: 65000.0, Credits: 47.0},
+			{Name: "As You Like It", Audience: 35, Amount: 58000.0, Credits: 0},
+			{Name: "Othello", Audience: 40, Amount: 50000.0, Credits: 0},
 		},
 		TotalAmount:  173000.0,
 		TotalCredits: 47.0,
@@ -183,9 +183,9 @@ func TestHTML(t *testing.T) {
 	bill := Bill{
 		Customer: "Bigco",
 		Products: []Product{
-			{Name: "Hamlet", Type: "tragedy", Audience: 55, Amount: 65000.0, Credits: 47.0},
-			{Name: "As You Like It", Type: "comedy", Audience: 35, Amount: 58000.0, Credits: 0},
-			{Name: "Othello", Type: "tragedy", Audience: 40, Amount: 50000.0, Credits: 0},
+			{Name: "Hamlet", Audience: 55, Amount: 65000.0, Credits: 47.0},
+			{Name: "As You Like It", Audience: 35, Amount: 58000.0, Credits: 0},
+			{Name: "Othello", Audience: 40, Amount: 50000.0, Credits: 0},
 		},
 		TotalAmount:  173000.0,
 		TotalCredits: 47.0,
