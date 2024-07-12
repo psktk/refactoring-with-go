@@ -132,7 +132,7 @@ func html(bill Bill) string {
 	}
 
 	result += fmt.Sprintln("</table>")
-	result += fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, bill.TotalAmount) + "\n"
+	result += fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, bill.TotalAmount/100) + "\n"
 	result += fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, bill.TotalCredits)
 
 	return result
