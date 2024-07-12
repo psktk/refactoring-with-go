@@ -114,6 +114,30 @@ func plainText(bill Bill) string {
 	return result
 }
 
+func html(bill Bill) string {
+	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, bill.Customer) + "\n"
+	result += `<table>
+    <tr>
+        <th>Play</th>
+        <th>Seats</th>
+        <th>Cost</th>
+    </tr>` + "\n"
+
+	for _, p := range bill.Products {
+		result += fmt.Sprintf(`    <tr>
+        <td>%s</td>
+        <td>%d</td>
+        <td>$%.2f</td>
+    </tr>`, p.Name, p.Audience, p.Amount/100) + "\n"
+	}
+
+	result += fmt.Sprintln("</table>")
+	result += fmt.Sprintf(`<p>Amount owed is <em>$%.2f</em></p>`, bill.TotalAmount) + "\n"
+	result += fmt.Sprintf(`<p>you earned <em>%.0f</em> credits</p>`, bill.TotalCredits)
+
+	return result
+}
+
 func statement(invoice Invoice, plays Plays) Bill {
 	bill := Bill{Customer: invoice.Customer}
 	products := []Product{}
@@ -151,4 +175,5 @@ func main() {
 
 	bill := statement(inv, plays)
 	fmt.Println(plainText(bill))
+	fmt.Println(html(bill))
 }
