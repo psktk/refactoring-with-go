@@ -87,17 +87,20 @@ func totalAmount(products []Product) (sum float64) {
 	return
 }
 
+func totalCredits(products []Product) (sum float64) {
+	for _, p := range products {
+		sum += calcCredits(p.Type, p.Audience)
+	}
+	return
+}
+
 func statement(invoice Invoice, plays Plays) string {
-	volumeCredits := 0.0
 	result := fmt.Sprintf("Statement for %s\n", invoice.Customer)
 	products := []Product{}
 
 	for _, perf := range invoice.Performances {
 		play := plays[perf.PlayID]
 		thisAmount := calcAmount(play.Type, perf.Audience)
-
-		// add volume credits
-		volumeCredits += calcCredits(play.Type, perf.Audience)
 
 		// print line for this order
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", play.Name, thisAmount/100, perf.Audience)
@@ -111,7 +114,7 @@ func statement(invoice Invoice, plays Plays) string {
 		})
 	}
 	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount(products)/100)
-	result += fmt.Sprintf("you earned %.0f credits\n", volumeCredits)
+	result += fmt.Sprintf("you earned %.0f credits\n", totalCredits(products))
 	return result
 }
 
