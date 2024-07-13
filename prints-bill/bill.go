@@ -17,6 +17,10 @@ type Tragedy struct {
 	name string
 }
 
+func NewTragedy(name string) Tragedy {
+	return Tragedy{name: name}
+}
+
 func (t Tragedy) Name() string { return t.name }
 
 func (t Tragedy) Amount(audience int) float64 {
@@ -29,6 +33,10 @@ func (t Tragedy) Credits(audience int) float64 {
 
 type Comedy struct {
 	name string
+}
+
+func NewComedy(name string) Comedy {
+	return Comedy{name: name}
 }
 
 func (c Comedy) Name() string { return c.name }
