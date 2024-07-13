@@ -24,21 +24,7 @@ func (rcvr *Customer) Statement() string {
 	frequentRenterPoints := 0
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
 	for _, each := range rcvr._rentals {
-		thisAmount := 0.0
-		switch each.GetMovie().GetPriceCode() {
-		case REGULAR:
-			thisAmount += 2
-			if each.GetDaysRented() > 2 {
-				thisAmount += float64(each.GetDaysRented()-2) * 1.5
-			}
-		case NEW_RELEASE:
-			thisAmount += float64(each.GetDaysRented()) * 3.0
-		case CHILDRENS:
-			thisAmount += 1.5
-			if each.GetDaysRented() > 3 {
-				thisAmount += float64(each.GetDaysRented()-3) * 1.5
-			}
-		}
+		thisAmount := calcAmount(each)
 		frequentRenterPoints++
 		if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
 			frequentRenterPoints++
@@ -49,4 +35,24 @@ func (rcvr *Customer) Statement() string {
 	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount, "\n")
 	result += fmt.Sprintf("%v%v%v", "You earned ", frequentRenterPoints, " frequent renter points")
 	return result
+}
+
+func calcAmount(each *Rental) float64 {
+	thisAmount := 0.0
+	switch each.GetMovie().GetPriceCode() {
+	case REGULAR:
+		thisAmount += 2
+		if each.GetDaysRented() > 2 {
+			thisAmount += float64(each.GetDaysRented()-2) * 1.5
+		}
+	case NEW_RELEASE:
+		thisAmount += float64(each.GetDaysRented()) * 3.0
+	case CHILDRENS:
+		thisAmount += 1.5
+		if each.GetDaysRented() > 3 {
+			thisAmount += float64(each.GetDaysRented()-3) * 1.5
+		}
+	}
+
+	return thisAmount
 }
