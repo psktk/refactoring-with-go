@@ -10,4 +10,5 @@ type Bill struct {
 	CustomerName string
 	Items        []BillItem
 	TotalAmount  float64
+	TotalPoints  int
 }

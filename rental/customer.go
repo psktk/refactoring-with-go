@@ -21,18 +21,31 @@ func (rcvr *Customer) GetName() string {
 }
 func (rcvr *Customer) Statement() string {
 	bill := Bill{CustomerName: rcvr.GetName()}
-	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
+
 	for _, rental := range rcvr._rentals {
-		thisAmount := calcAmount(rental)
-		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", rental.GetMovie().GetTitle(), "\t", thisAmount, "\n")
 		bill.Items = append(bill.Items, BillItem{
 			MovieTitle: rental.GetMovie().GetTitle(),
-			Amount:     thisAmount,
+			Amount:     calcAmount(rental),
 			Points:     calcEachRenterPoints(rental),
 		})
 	}
-	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount(bill.Items), "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", totalPoints(bill.Items), " frequent renter points")
+
+	bill.TotalAmount = totalAmount(bill.Items)
+	bill.TotalPoints = totalPoints(bill.Items)
+
+	return plainText(bill)
+}
+
+func plainText(bill Bill) string {
+	result := fmt.Sprintf("%v%v%v", "Rental Record for ", bill.CustomerName, "\n")
+
+	for _, item := range bill.Items {
+		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", item.MovieTitle, "\t", item.Amount, "\n")
+	}
+
+	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", bill.TotalAmount, "\n")
+	result += fmt.Sprintf("%v%v%v", "You earned ", bill.TotalPoints, " frequent renter points")
+
 	return result
 }
 
