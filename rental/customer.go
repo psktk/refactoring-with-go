@@ -57,12 +57,16 @@ func calcAmount(rental *Rental) float64 {
 	return amount
 }
 
-func calcFrequentRenterPoints(points int, each *Rental) int {
-	points++
+func calcEachRenterPoints(each *Rental) int {
+	points := 1
 	if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
 		points++
 	}
 	return points
+}
+
+func calcFrequentRenterPoints(points int, each *Rental) int {
+	return points + calcEachRenterPoints(each)
 }
 
 func totalAmount(items []BillItem) (total float64) {
