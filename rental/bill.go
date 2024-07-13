@@ -3,6 +3,7 @@ package rental
 type BillItem struct {
 	MovieTitle string
 	Amount     float64
+	Points     int
 }
 
 type Bill struct {

@@ -30,6 +30,7 @@ func (rcvr *Customer) Statement() string {
 		bill.Items = append(bill.Items, BillItem{
 			MovieTitle: rental.GetMovie().GetTitle(),
 			Amount:     thisAmount,
+			Points:     calcEachRenterPoints(rental),
 		})
 	}
 	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount(bill.Items), "\n")
