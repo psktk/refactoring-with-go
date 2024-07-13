@@ -31,7 +31,7 @@ Amount owed is $1730.00
 you earned 47 credits
 `
 
-	got := invoice.PlainText(bill)
+	got := bill.PlainText()
 	if exp != got {
 		t.Errorf("expect %q but got %q", exp, got)
 	}

@@ -22,6 +22,6 @@ func main() {
 	}
 
 	bill := invoice.Statement(inv, plays)
-	fmt.Println(invoice.PlainText(bill))
-	fmt.Println(invoice.HTML(bill))
+	fmt.Println(bill.PlainText())
+	fmt.Println(bill.HTML())
 }

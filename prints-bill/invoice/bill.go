@@ -16,7 +16,7 @@ type Product struct {
 	Credits  float64
 }
 
-func PlainText(bill Bill) string {
+func (bill Bill) PlainText() string {
 	result := fmt.Sprintf("Statement for %s\n", bill.Customer)
 
 	for _, p := range bill.Products {
@@ -29,7 +29,7 @@ func PlainText(bill Bill) string {
 	return result
 }
 
-func HTML(bill Bill) string {
+func (bill Bill) HTML() string {
 	result := fmt.Sprintf(`<h1>Statement for %s</h1>`, bill.Customer) + "\n"
 	result += `<table>
     <tr>

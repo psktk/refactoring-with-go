@@ -26,7 +26,7 @@ Amount owed is $1730.00
 you earned 47 credits
 `
 
-	assert.Equal(t, exp, PlainText(bill))
+	assert.Equal(t, exp, bill.PlainText())
 }
 
 func TestHTML(t *testing.T) {
@@ -67,5 +67,5 @@ func TestHTML(t *testing.T) {
 <p>Amount owed is <em>$1730.00</em></p>
 <p>you earned <em>47</em> credits</p>`
 
-	assert.Equal(t, exp, HTML(bill))
+	assert.Equal(t, exp, bill.HTML())
 }
