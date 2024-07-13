@@ -21,43 +21,43 @@ func (rcvr *Customer) GetName() string {
 }
 func (rcvr *Customer) Statement() string {
 	totalAmount := 0.0
-	frequentRenterPoints := 0
+	points := 0
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
-	for _, each := range rcvr._rentals {
-		thisAmount := calcAmount(each)
-		frequentRenterPoints = calcFrequentRenterPoints(frequentRenterPoints, each)
-		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", each.GetMovie().GetTitle(), "\t", thisAmount, "\n")
+	for _, rental := range rcvr._rentals {
+		thisAmount := calcAmount(rental)
+		points = calcFrequentRenterPoints(points, rental)
+		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", rental.GetMovie().GetTitle(), "\t", thisAmount, "\n")
 		totalAmount += thisAmount
 	}
 	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount, "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", frequentRenterPoints, " frequent renter points")
+	result += fmt.Sprintf("%v%v%v", "You earned ", points, " frequent renter points")
 	return result
 }
 
-func calcAmount(each *Rental) float64 {
-	thisAmount := 0.0
-	switch each.GetMovie().GetPriceCode() {
+func calcAmount(rental *Rental) float64 {
+	amount := 0.0
+	switch rental.GetMovie().GetPriceCode() {
 	case REGULAR:
-		thisAmount += 2
-		if each.GetDaysRented() > 2 {
-			thisAmount += float64(each.GetDaysRented()-2) * 1.5
+		amount += 2
+		if rental.GetDaysRented() > 2 {
+			amount += float64(rental.GetDaysRented()-2) * 1.5
 		}
 	case NEW_RELEASE:
-		thisAmount += float64(each.GetDaysRented()) * 3.0
+		amount += float64(rental.GetDaysRented()) * 3.0
 	case CHILDRENS:
-		thisAmount += 1.5
-		if each.GetDaysRented() > 3 {
-			thisAmount += float64(each.GetDaysRented()-3) * 1.5
+		amount += 1.5
+		if rental.GetDaysRented() > 3 {
+			amount += float64(rental.GetDaysRented()-3) * 1.5
 		}
 	}
 
-	return thisAmount
+	return amount
 }
 
-func calcFrequentRenterPoints(frequentRenterPoints int, each *Rental) int {
-	frequentRenterPoints++
+func calcFrequentRenterPoints(points int, each *Rental) int {
+	points++
 	if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
-		frequentRenterPoints++
+		points++
 	}
-	return frequentRenterPoints
+	return points
 }
