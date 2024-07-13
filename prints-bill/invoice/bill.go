@@ -23,8 +23,8 @@ func PlainText(bill Bill) string {
 		result += fmt.Sprintf("  %s: $%.2f (%d seats)\n", p.Name, p.Amount/100, p.Audience)
 	}
 
-	result += fmt.Sprintf("Amount owed is $%.2f\n", totalAmount(bill.Products)/100)
-	result += fmt.Sprintf("you earned %.0f credits\n", totalCredits(bill.Products))
+	result += fmt.Sprintf("Amount owed is $%.2f\n", bill.TotalAmount/100)
+	result += fmt.Sprintf("you earned %.0f credits\n", bill.TotalCredits)
 
 	return result
 }
