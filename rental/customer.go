@@ -25,10 +25,7 @@ func (rcvr *Customer) Statement() string {
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
 	for _, each := range rcvr._rentals {
 		thisAmount := calcAmount(each)
-		frequentRenterPoints++
-		if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
-			frequentRenterPoints++
-		}
+		frequentRenterPoints = calcFrequentRenterPoints(frequentRenterPoints, each)
 		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", each.GetMovie().GetTitle(), "\t", thisAmount, "\n")
 		totalAmount += thisAmount
 	}
@@ -55,4 +52,12 @@ func calcAmount(each *Rental) float64 {
 	}
 
 	return thisAmount
+}
+
+func calcFrequentRenterPoints(frequentRenterPoints int, each *Rental) int {
+	frequentRenterPoints++
+	if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
+		frequentRenterPoints++
+	}
+	return frequentRenterPoints
 }
