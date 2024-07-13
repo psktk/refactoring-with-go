@@ -20,6 +20,7 @@ func (rcvr *Customer) GetName() string {
 	return rcvr._name
 }
 func (rcvr *Customer) Statement() string {
+	bill := Bill{CustomerName: rcvr.GetName()}
 	totalAmount := 0.0
 	points := 0
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
@@ -28,6 +29,10 @@ func (rcvr *Customer) Statement() string {
 		points = calcFrequentRenterPoints(points, rental)
 		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", rental.GetMovie().GetTitle(), "\t", thisAmount, "\n")
 		totalAmount += thisAmount
+		bill.Items = append(bill.Items, BillItem{
+			MovieTitle: rental.GetMovie().GetTitle(),
+			Amount:     thisAmount,
+		})
 	}
 	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount, "\n")
 	result += fmt.Sprintf("%v%v%v", "You earned ", points, " frequent renter points")
