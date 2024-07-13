@@ -21,11 +21,9 @@ func (rcvr *Customer) GetName() string {
 }
 func (rcvr *Customer) Statement() string {
 	bill := Bill{CustomerName: rcvr.GetName()}
-	points := 0
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", rcvr.GetName(), "\n")
 	for _, rental := range rcvr._rentals {
 		thisAmount := calcAmount(rental)
-		points = calcFrequentRenterPoints(points, rental)
 		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", rental.GetMovie().GetTitle(), "\t", thisAmount, "\n")
 		bill.Items = append(bill.Items, BillItem{
 			MovieTitle: rental.GetMovie().GetTitle(),
@@ -34,7 +32,7 @@ func (rcvr *Customer) Statement() string {
 		})
 	}
 	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", totalAmount(bill.Items), "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", points, " frequent renter points")
+	result += fmt.Sprintf("%v%v%v", "You earned ", totalPoints(bill.Items), " frequent renter points")
 	return result
 }
 
@@ -66,13 +64,16 @@ func calcEachRenterPoints(each *Rental) int {
 	return points
 }
 
-func calcFrequentRenterPoints(points int, each *Rental) int {
-	return points + calcEachRenterPoints(each)
-}
-
 func totalAmount(items []BillItem) (total float64) {
 	for _, item := range items {
 		total += item.Amount
+	}
+	return
+}
+
+func totalPoints(items []BillItem) (total int) {
+	for _, item := range items {
+		total += item.Points
 	}
 	return
 }
