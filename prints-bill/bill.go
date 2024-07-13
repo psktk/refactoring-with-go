@@ -2,52 +2,9 @@ package main
 
 import (
 	"fmt"
-	"math"
+
+	"github.com/anuchito/bill/play"
 )
-
-type Plays map[string]Play
-
-type Play interface {
-	Name() string
-	Amount(audience int) float64
-	Credits(audience int) float64
-}
-
-type Tragedy struct {
-	name string
-}
-
-func NewTragedy(name string) Tragedy {
-	return Tragedy{name: name}
-}
-
-func (t Tragedy) Name() string { return t.name }
-
-func (t Tragedy) Amount(audience int) float64 {
-	return calcAmountTragedy(audience)
-}
-
-func (t Tragedy) Credits(audience int) float64 {
-	return baseCredits(audience)
-}
-
-type Comedy struct {
-	name string
-}
-
-func NewComedy(name string) Comedy {
-	return Comedy{name: name}
-}
-
-func (c Comedy) Name() string { return c.name }
-
-func (c Comedy) Amount(audience int) float64 {
-	return calcAmountComedy(audience)
-}
-
-func (c Comedy) Credits(audience int) float64 {
-	return baseCredits(audience) + extraCredits(audience)
-}
 
 type Performance struct {
 	PlayID   string `json:"playID"`
@@ -57,31 +14,6 @@ type Performance struct {
 type Invoice struct {
 	Customer     string        `json:"customer"`
 	Performances []Performance `json:"performances"`
-}
-
-func calcAmountTragedy(audience int) float64 {
-	amount := 40000.0
-	if audience > 30 {
-		amount += 1000 * (float64(audience - 30))
-	}
-	return amount
-}
-
-func calcAmountComedy(audience int) float64 {
-	amount := 30000.0
-	if audience > 20 {
-		amount += 10000 + 500*(float64(audience-20))
-	}
-	amount += 300 * float64(audience)
-	return amount
-}
-
-func baseCredits(audience int) float64 {
-	return math.Max(float64(audience-30), 0)
-}
-
-func extraCredits(audience int) float64 {
-	return float64(audience / 5)
 }
 
 type Bill struct {
@@ -149,7 +81,7 @@ func html(bill Bill) string {
 	return result
 }
 
-func statement(invoice Invoice, plays Plays) Bill {
+func statement(invoice Invoice, plays play.Plays) Bill {
 	bill := Bill{Customer: invoice.Customer}
 	products := []Product{}
 
@@ -177,10 +109,10 @@ func main() {
 			{PlayID: "as-like", Audience: 35},
 			{PlayID: "othello", Audience: 40},
 		}}
-	plays := Plays{
-		"hamlet":  Tragedy{name: "Hamlet"},
-		"as-like": Comedy{name: "As You Like It"},
-		"othello": Tragedy{name: "Othello"},
+	plays := play.Plays{
+		"hamlet":  play.NewTragedy("Hamlet"),
+		"as-like": play.NewComedy("As You Like It"),
+		"othello": play.NewTragedy("Othello"),
 	}
 
 	bill := statement(inv, plays)
