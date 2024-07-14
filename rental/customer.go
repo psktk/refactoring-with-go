@@ -18,7 +18,7 @@ func (c *Customer) Name() string {
 	return c.name
 }
 func (c *Customer) Statement() string {
-	bill := Bill{CustomerName: c.Name()}
+	bill := NewBill(c.Name())
 
 	for _, rental := range c.rentals {
 		bill.Items = append(bill.Items, BillItem{
@@ -31,7 +31,7 @@ func (c *Customer) Statement() string {
 	bill.TotalAmount = totalAmount(bill.Items)
 	bill.TotalPoints = totalPoints(bill.Items)
 
-	return plainText(bill)
+	return plainText(*bill)
 }
 
 func totalAmount(items []BillItem) (total float64) {

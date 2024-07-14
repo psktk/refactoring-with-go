@@ -15,6 +15,10 @@ type Bill struct {
 	TotalPoints  int
 }
 
+func NewBill(name string) *Bill {
+	return &Bill{CustomerName: name}
+}
+
 func plainText(bill Bill) string {
 	result := fmt.Sprintf("%v%v%v", "Rental Record for ", bill.CustomerName, "\n")
 
