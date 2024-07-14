@@ -1,26 +1,35 @@
 package rental
 
-const CHILDRENS = 2
-const NEW_RELEASE = 1
-const REGULAR = 0
-
-type Movie struct {
-	title     string
-	priceCode int
+type Movie interface {
+	Title() string
 }
 
-func NewMovie(title string, priceCode int) (m *Movie) {
-	m = &Movie{}
-	m.title = title
-	m.priceCode = priceCode
-	return
+type Regular struct {
+	title string
 }
-func (m *Movie) PriceCode() int {
-	return m.priceCode
+
+func NewRegular(title string) Regular {
+	return Regular{title: title}
 }
-func (m *Movie) Title() string {
-	return m.title
+
+func (r Regular) Title() string { return r.title }
+
+type NewRelease struct {
+	title string
 }
-func (m *Movie) SetPriceCode(arg int) {
-	m.priceCode = arg
+
+func NewNewRelease(title string) NewRelease {
+	return NewRelease{title: title}
 }
+
+func (n NewRelease) Title() string { return n.title }
+
+type Children struct {
+	title string
+}
+
+func NewChildren(title string) Children {
+	return Children{title: title}
+}
+
+func (c Children) Title() string { return c.title }

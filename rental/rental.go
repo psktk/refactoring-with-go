@@ -1,11 +1,11 @@
 package rental
 
 type Rental struct {
-	movie      *Movie
+	movie      Movie
 	daysRented int
 }
 
-func NewRental(movie *Movie, daysRented int) (r *Rental) {
+func NewRental(movie Movie, daysRented int) (r *Rental) {
 	r = &Rental{}
 	r.movie = movie
 	r.daysRented = daysRented
@@ -14,18 +14,18 @@ func NewRental(movie *Movie, daysRented int) (r *Rental) {
 func (r *Rental) DaysRented() int {
 	return r.daysRented
 }
-func (r *Rental) Movie() *Movie {
+func (r *Rental) Movie() Movie {
 	return r.movie
 }
 
 func calcAmount(rental *Rental) float64 {
 	amount := 0.0
-	switch rental.Movie().PriceCode() {
-	case REGULAR:
+	switch rental.Movie().(type) {
+	case Regular:
 		amount += calcAmountRegular(rental.DaysRented())
-	case NEW_RELEASE:
+	case NewRelease:
 		amount += calcAmountNewRelease(rental.DaysRented())
-	case CHILDRENS:
+	case Children:
 		amount += calcAmountChildren(rental.DaysRented())
 	}
 
@@ -54,8 +54,11 @@ func calcAmountChildren(daysRented int) float64 {
 
 func calcRenterPoints(rental *Rental) int {
 	points := 1
-	if rental.Movie().PriceCode() == NEW_RELEASE && rental.DaysRented() > 1 {
-		points++
+	switch rental.Movie().(type) {
+	case NewRelease:
+		if rental.DaysRented() > 1 {
+			points++
+		}
 	}
 	return points
 }
