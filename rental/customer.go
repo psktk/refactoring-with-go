@@ -24,7 +24,7 @@ func (rcvr *Customer) Statement() string {
 
 	for _, rental := range rcvr._rentals {
 		bill.Items = append(bill.Items, BillItem{
-			MovieTitle: rental.GetMovie().GetTitle(),
+			MovieTitle: rental.GetMovie().Title(),
 			Amount:     calcAmount(rental),
 			Points:     calcEachRenterPoints(rental),
 		})
@@ -51,7 +51,7 @@ func plainText(bill Bill) string {
 
 func calcAmount(rental *Rental) float64 {
 	amount := 0.0
-	switch rental.GetMovie().GetPriceCode() {
+	switch rental.GetMovie().PriceCode() {
 	case REGULAR:
 		amount += 2
 		if rental.GetDaysRented() > 2 {
@@ -71,7 +71,7 @@ func calcAmount(rental *Rental) float64 {
 
 func calcEachRenterPoints(each *Rental) int {
 	points := 1
-	if each.GetMovie().GetPriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
+	if each.GetMovie().PriceCode() == NEW_RELEASE && each.GetDaysRented() > 1 {
 		points++
 	}
 	return points

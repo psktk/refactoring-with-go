@@ -5,22 +5,22 @@ const NEW_RELEASE = 1
 const REGULAR = 0
 
 type Movie struct {
-	_title     string
-	_priceCode int
+	title     string
+	priceCode int
 }
 
-func NewMovie(title string, priceCode int) (rcvr *Movie) {
-	rcvr = &Movie{}
-	rcvr._title = title
-	rcvr._priceCode = priceCode
+func NewMovie(title string, priceCode int) (m *Movie) {
+	m = &Movie{}
+	m.title = title
+	m.priceCode = priceCode
 	return
 }
-func (rcvr *Movie) GetPriceCode() int {
-	return rcvr._priceCode
+func (m *Movie) PriceCode() int {
+	return m.priceCode
 }
-func (rcvr *Movie) GetTitle() string {
-	return rcvr._title
+func (m *Movie) Title() string {
+	return m.title
 }
-func (rcvr *Movie) SetPriceCode(arg int) {
-	rcvr._priceCode = arg
+func (m *Movie) SetPriceCode(arg int) {
+	m.priceCode = arg
 }
