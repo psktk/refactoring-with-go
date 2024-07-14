@@ -1,11 +1,13 @@
 package rental
 
+import "github.com/anuchito/rental/movie"
+
 type Rental struct {
-	movie      Movie
+	movie      movie.Movie
 	daysRented int
 }
 
-func NewRental(movie Movie, daysRented int) (r *Rental) {
+func NewRental(movie movie.Movie, daysRented int) (r *Rental) {
 	r = &Rental{}
 	r.movie = movie
 	r.daysRented = daysRented
@@ -14,7 +16,7 @@ func NewRental(movie Movie, daysRented int) (r *Rental) {
 func (r *Rental) DaysRented() int {
 	return r.daysRented
 }
-func (r *Rental) Movie() Movie {
+func (r *Rental) Movie() movie.Movie {
 	return r.movie
 }
 

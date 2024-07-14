@@ -1,4 +1,4 @@
-package rental
+package movie
 
 type Movie interface {
 	Title() string
