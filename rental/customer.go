@@ -14,11 +14,11 @@ func NewCustomer(name string) (c *Customer) {
 func (c *Customer) AddRental(arg *Rental) {
 	c.rentals = append(c.rentals, arg)
 }
-func (c *Customer) GetName() string {
+func (c *Customer) Name() string {
 	return c.name
 }
 func (c *Customer) Statement() string {
-	bill := Bill{CustomerName: c.GetName()}
+	bill := Bill{CustomerName: c.Name()}
 
 	for _, rental := range c.rentals {
 		bill.Items = append(bill.Items, BillItem{
