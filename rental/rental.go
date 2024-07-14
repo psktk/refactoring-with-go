@@ -19,21 +19,9 @@ func (r *Rental) Movie() Movie {
 }
 
 func calcAmount(rental *Rental) float64 {
-	return rental.Movie().Amount(rental.daysRented)
+	return rental.Movie().Amount(rental.DaysRented())
 }
 
 func calcRenterPoints(rental *Rental) int {
-	points := 1
-	points += extraPoints(rental.Movie(), rental.daysRented)
-	return points
-}
-
-func extraPoints(movie Movie, daysRented int) (points int) {
-	switch movie.(type) {
-	case NewRelease:
-		if daysRented > 1 {
-			points++
-		}
-	}
-	return
+	return rental.Movie().RenterPoints(rental.DaysRented())
 }
