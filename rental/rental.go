@@ -19,37 +19,7 @@ func (r *Rental) Movie() Movie {
 }
 
 func calcAmount(rental *Rental) float64 {
-	amount := 0.0
-	switch rental.Movie().(type) {
-	case Regular:
-		amount += calcAmountRegular(rental.DaysRented())
-	case NewRelease:
-		amount += calcAmountNewRelease(rental.DaysRented())
-	case Children:
-		amount += calcAmountChildren(rental.DaysRented())
-	}
-
-	return amount
-}
-
-func calcAmountRegular(daysRented int) float64 {
-	amount := 2.0
-	if daysRented > 2 {
-		amount += float64(daysRented-2) * 1.5
-	}
-	return amount
-}
-
-func calcAmountNewRelease(daysRented int) float64 {
-	return float64(daysRented) * 3.0
-}
-
-func calcAmountChildren(daysRented int) float64 {
-	amount := 1.5
-	if daysRented > 3 {
-		amount += float64(daysRented-3) * 1.5
-	}
-	return amount
+	return rental.Movie().Amount(rental.daysRented)
 }
 
 func calcRenterPoints(rental *Rental) int {

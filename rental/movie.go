@@ -2,6 +2,7 @@ package rental
 
 type Movie interface {
 	Title() string
+	Amount(daysRented int) float64
 }
 
 type Regular struct {
@@ -14,6 +15,10 @@ func NewRegular(title string) Regular {
 
 func (r Regular) Title() string { return r.title }
 
+func (r Regular) Amount(daysRented int) float64 {
+	return calcAmountRegular(daysRented)
+}
+
 type NewRelease struct {
 	title string
 }
@@ -24,6 +29,10 @@ func NewNewRelease(title string) NewRelease {
 
 func (n NewRelease) Title() string { return n.title }
 
+func (n NewRelease) Amount(daysRented int) float64 {
+	return calcAmountNewRelease(daysRented)
+}
+
 type Children struct {
 	title string
 }
@@ -33,3 +42,27 @@ func NewChildren(title string) Children {
 }
 
 func (c Children) Title() string { return c.title }
+
+func (c Children) Amount(daysRented int) float64 {
+	return calcAmountChildren(daysRented)
+}
+
+func calcAmountRegular(daysRented int) float64 {
+	amount := 2.0
+	if daysRented > 2 {
+		amount += float64(daysRented-2) * 1.5
+	}
+	return amount
+}
+
+func calcAmountNewRelease(daysRented int) float64 {
+	return float64(daysRented) * 3.0
+}
+
+func calcAmountChildren(daysRented int) float64 {
+	amount := 1.5
+	if daysRented > 3 {
+		amount += float64(daysRented-3) * 1.5
+	}
+	return amount
+}
