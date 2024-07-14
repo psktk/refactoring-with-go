@@ -1,7 +1,5 @@
 package rental
 
-import "fmt"
-
 type Customer struct {
 	name    string
 	rentals []*Rental
@@ -34,19 +32,6 @@ func (c *Customer) Statement() string {
 	bill.TotalPoints = totalPoints(bill.Items)
 
 	return plainText(bill)
-}
-
-func plainText(bill Bill) string {
-	result := fmt.Sprintf("%v%v%v", "Rental Record for ", bill.CustomerName, "\n")
-
-	for _, item := range bill.Items {
-		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", item.MovieTitle, "\t", item.Amount, "\n")
-	}
-
-	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", bill.TotalAmount, "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", bill.TotalPoints, " frequent renter points")
-
-	return result
 }
 
 func calcAmount(rental *Rental) float64 {
