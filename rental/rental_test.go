@@ -42,3 +42,23 @@ func TestCalcAmountNewRelease(t *testing.T) {
 		assert.Equal(t, c.amount, got)
 	}
 }
+
+func TestCalcAmountChildren(t *testing.T) {
+	cases := []struct {
+		daysRented int
+		amount     float64
+	}{
+		{daysRented: 0, amount: 1.5},
+		{daysRented: 1, amount: 1.5},
+		{daysRented: 2, amount: 1.5},
+		{daysRented: 3, amount: 1.5},
+		{daysRented: 4, amount: 3.0},
+		{daysRented: 5, amount: 4.5},
+		{daysRented: 6, amount: 6.0},
+	}
+
+	for _, c := range cases {
+		got := calcAmountChildren(c.daysRented)
+		assert.Equal(t, c.amount, got)
+	}
+}
