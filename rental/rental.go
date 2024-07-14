@@ -24,14 +24,14 @@ func calcAmount(rental *Rental) float64 {
 
 func calcRenterPoints(rental *Rental) int {
 	points := 1
-	points += extraPoints(rental)
+	points += extraPoints(rental.Movie(), rental.daysRented)
 	return points
 }
 
-func extraPoints(rental *Rental) (points int) {
-	switch rental.Movie().(type) {
+func extraPoints(movie Movie, daysRented int) (points int) {
+	switch movie.(type) {
 	case NewRelease:
-		if rental.DaysRented() > 1 {
+		if daysRented > 1 {
 			points++
 		}
 	}
