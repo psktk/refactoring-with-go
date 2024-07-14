@@ -11,8 +11,8 @@ type BillItem struct {
 type Bill struct {
 	CustomerName string
 	Items        []BillItem
-	TotalAmount  float64
-	TotalPoints  int
+	totalAmount  float64
+	totalPoints  int
 }
 
 func NewBill(name string) *Bill {
@@ -22,8 +22,8 @@ func NewBill(name string) *Bill {
 func (b *Bill) AddItem(movieTitle string, amount float64, points int) {
 	item := BillItem{MovieTitle: movieTitle, Amount: amount, Points: points}
 	b.Items = append(b.Items, item)
-	b.TotalAmount += amount
-	b.TotalPoints += points
+	b.totalAmount += amount
+	b.totalPoints += points
 }
 
 func (b *Bill) PlainText() string {
@@ -33,8 +33,8 @@ func (b *Bill) PlainText() string {
 		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", item.MovieTitle, "\t", item.Amount, "\n")
 	}
 
-	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", b.TotalAmount, "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", b.TotalPoints, " frequent renter points")
+	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", b.totalAmount, "\n")
+	result += fmt.Sprintf("%v%v%v", "You earned ", b.totalPoints, " frequent renter points")
 
 	return result
 }

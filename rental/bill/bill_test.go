@@ -11,8 +11,8 @@ func TestAddItem(t *testing.T) {
 	bill.AddItem("Kingsman", 2.0, 1)
 
 	assert.Len(t, bill.Items, 1)
-	assert.Equal(t, 2.0, bill.TotalAmount)
-	assert.Equal(t, 1, bill.TotalPoints)
+	assert.Equal(t, 2.0, bill.totalAmount)
+	assert.Equal(t, 1, bill.totalPoints)
 }
 
 func TestPlainText(t *testing.T) {
@@ -26,8 +26,8 @@ func TestPlainText(t *testing.T) {
 			{MovieTitle: "Ant-Man", Amount: 1.5},
 			{MovieTitle: "The Batman", Amount: 3.0},
 		},
-		TotalAmount: 19.0,
-		TotalPoints: 7,
+		totalAmount: 19.0,
+		totalPoints: 7,
 	}
 
 	want := `Rental Record for AnuchitO
