@@ -1,5 +1,7 @@
 package rental
 
+import "github.com/anuchito/rental/bill"
+
 type Customer struct {
 	name    string
 	rentals []*Rental
@@ -18,15 +20,15 @@ func (c *Customer) Name() string {
 	return c.name
 }
 func (c *Customer) Statement() string {
-	bill := NewBill(c.Name())
+	b := bill.NewBill(c.Name())
 
 	for _, rental := range c.rentals {
-		bill.AddItem(
+		b.AddItem(
 			rental.Movie().Title(),
 			rental.Amount(),
 			rental.RenterPoints(),
 		)
 	}
 
-	return bill.PlainText()
+	return b.PlainText()
 }
