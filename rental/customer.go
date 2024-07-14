@@ -21,11 +21,11 @@ func (c *Customer) Statement() string {
 	bill := NewBill(c.Name())
 
 	for _, rental := range c.rentals {
-		bill.Items = append(bill.Items, BillItem{
-			MovieTitle: rental.Movie().Title(),
-			Amount:     calcAmount(rental),
-			Points:     calcRenterPoints(rental),
-		})
+		bill.AddItem(
+			rental.Movie().Title(),
+			calcAmount(rental),
+			calcRenterPoints(rental),
+		)
 	}
 
 	bill.TotalAmount = totalAmount(bill.Items)

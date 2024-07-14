@@ -16,7 +16,14 @@ type Bill struct {
 }
 
 func NewBill(name string) *Bill {
-	return &Bill{CustomerName: name}
+	return &Bill{CustomerName: name, Items: []BillItem{}}
+}
+
+func (b *Bill) AddItem(movieTitle string, amount float64, points int) {
+	item := BillItem{MovieTitle: movieTitle, Amount: amount, Points: points}
+	b.Items = append(b.Items, item)
+	b.TotalAmount += amount
+	b.TotalPoints += points
 }
 
 func plainText(bill Bill) string {

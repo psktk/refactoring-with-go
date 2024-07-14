@@ -1,6 +1,19 @@
 package rental
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestAddItem(t *testing.T) {
+	bill := NewBill("AnuchitO")
+	bill.AddItem("Kingsman", 2.0, 1)
+
+	assert.Len(t, bill.Items, 1)
+	assert.Equal(t, 2.0, bill.TotalAmount)
+	assert.Equal(t, 1, bill.TotalPoints)
+}
 
 func TestPlainText(t *testing.T) {
 	bill := Bill{
