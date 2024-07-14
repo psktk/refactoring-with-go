@@ -3,26 +3,26 @@ package rental
 import "fmt"
 
 type Customer struct {
-	_name    string
-	_rentals []*Rental
+	name    string
+	rentals []*Rental
 }
 
-func NewCustomer(name string) (rcvr *Customer) {
-	rcvr = &Customer{}
-	rcvr._rentals = make([]*Rental, 0)
-	rcvr._name = name
+func NewCustomer(name string) (c *Customer) {
+	c = &Customer{}
+	c.rentals = make([]*Rental, 0)
+	c.name = name
 	return
 }
-func (rcvr *Customer) AddRental(arg *Rental) {
-	rcvr._rentals = append(rcvr._rentals, arg)
+func (c *Customer) AddRental(arg *Rental) {
+	c.rentals = append(c.rentals, arg)
 }
-func (rcvr *Customer) GetName() string {
-	return rcvr._name
+func (c *Customer) GetName() string {
+	return c.name
 }
-func (rcvr *Customer) Statement() string {
-	bill := Bill{CustomerName: rcvr.GetName()}
+func (c *Customer) Statement() string {
+	bill := Bill{CustomerName: c.GetName()}
 
-	for _, rental := range rcvr._rentals {
+	for _, rental := range c.rentals {
 		bill.Items = append(bill.Items, BillItem{
 			MovieTitle: rental.Movie().Title(),
 			Amount:     calcAmount(rental),
