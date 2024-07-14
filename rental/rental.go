@@ -22,10 +22,7 @@ func calcAmount(rental *Rental) float64 {
 	amount := 0.0
 	switch rental.Movie().PriceCode() {
 	case REGULAR:
-		amount += 2
-		if rental.DaysRented() > 2 {
-			amount += float64(rental.DaysRented()-2) * 1.5
-		}
+		amount += calcAmountRegular(rental)
 	case NEW_RELEASE:
 		amount += float64(rental.DaysRented()) * 3.0
 	case CHILDRENS:
@@ -35,6 +32,14 @@ func calcAmount(rental *Rental) float64 {
 		}
 	}
 
+	return amount
+}
+
+func calcAmountRegular(rental *Rental) float64 {
+	amount := 2.0
+	if rental.DaysRented() > 2 {
+		amount += float64(rental.DaysRented()-2) * 1.5
+	}
 	return amount
 }
 
