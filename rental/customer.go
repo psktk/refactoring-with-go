@@ -32,3 +32,17 @@ func (c *Customer) Statement() string {
 
 	return b.PlainText()
 }
+
+func (c *Customer) StatementHTML() string {
+	b := bill.NewBill(c.Name())
+
+	for _, rental := range c.rentals {
+		b.AddItem(
+			rental.Movie().Title(),
+			rental.Amount(),
+			rental.RenterPoints(),
+		)
+	}
+
+	return b.HTML()
+}
