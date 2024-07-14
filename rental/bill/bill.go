@@ -38,3 +38,18 @@ func (b *Bill) PlainText() string {
 
 	return result
 }
+
+func (b *Bill) HTML() string {
+	result := fmt.Sprintf("%v%v%v", "<h1>Rental Record for <em>", b.CustomerName, "</em></h1>\n")
+	result += "<table>\n"
+
+	for _, item := range b.Items {
+		result += fmt.Sprintf("%v%v%v%.1f%v", "  <tr><td>", item.MovieTitle, "</td><td>", item.Amount, "</td></tr>\n")
+	}
+
+	result += "</table>\n"
+	result += fmt.Sprintf("%v%.1f%v", "<p>Amount owed is <em>", b.totalAmount, "</em></p>\n")
+	result += fmt.Sprintf("%v%v%v", "<p>You earned <em>", b.totalPoints, "</em> frequent renter points</p>")
+
+	return result
+}

@@ -45,3 +45,28 @@ You earned 7 frequent renter points`
 		t.Errorf("Expect \n%v\n, got \n%v", want, got)
 	}
 }
+
+func TestHTML(t *testing.T) {
+	bill := Bill{
+		CustomerName: "AnuchitO",
+		Items: []BillItem{
+			{MovieTitle: "Kingsman", Amount: 3.5},
+			{MovieTitle: "Iron Man", Amount: 2.5},
+		},
+		totalAmount: 6.0,
+		totalPoints: 2,
+	}
+
+	want := `<h1>Rental Record for <em>AnuchitO</em></h1>
+<table>
+  <tr><td>Kingsman</td><td>3.5</td></tr>
+  <tr><td>Iron Man</td><td>2.5</td></tr>
+</table>
+<p>Amount owed is <em>6.0</em></p>
+<p>You earned <em>2</em> frequent renter points</p>`
+
+	got := bill.HTML()
+	if want != got {
+		t.Errorf("Expect \n%v\n, got \n%v", want, got)
+	}
+}
