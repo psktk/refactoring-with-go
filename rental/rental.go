@@ -18,10 +18,10 @@ func (r *Rental) Movie() Movie {
 	return r.movie
 }
 
-func calcAmount(rental *Rental) float64 {
-	return rental.Movie().Amount(rental.DaysRented())
+func (r *Rental) Amount() float64 {
+	return r.Movie().Amount(r.DaysRented())
 }
 
-func calcRenterPoints(rental *Rental) int {
-	return rental.Movie().RenterPoints(rental.DaysRented())
+func (r *Rental) RenterPoints() int {
+	return r.Movie().RenterPoints(r.DaysRented())
 }

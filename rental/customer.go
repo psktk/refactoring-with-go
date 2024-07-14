@@ -23,8 +23,8 @@ func (c *Customer) Statement() string {
 	for _, rental := range c.rentals {
 		bill.AddItem(
 			rental.Movie().Title(),
-			calcAmount(rental),
-			calcRenterPoints(rental),
+			rental.Amount(),
+			rental.RenterPoints(),
 		)
 	}
 
