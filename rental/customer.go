@@ -28,22 +28,5 @@ func (c *Customer) Statement() string {
 		)
 	}
 
-	bill.TotalAmount = totalAmount(bill.Items)
-	bill.TotalPoints = totalPoints(bill.Items)
-
 	return plainText(*bill)
-}
-
-func totalAmount(items []BillItem) (total float64) {
-	for _, item := range items {
-		total += item.Amount
-	}
-	return
-}
-
-func totalPoints(items []BillItem) (total int) {
-	for _, item := range items {
-		total += item.Points
-	}
-	return
 }
