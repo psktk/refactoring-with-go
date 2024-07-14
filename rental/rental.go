@@ -24,7 +24,7 @@ func calcAmount(rental *Rental) float64 {
 	case REGULAR:
 		amount += calcAmountRegular(rental.DaysRented())
 	case NEW_RELEASE:
-		amount += float64(rental.DaysRented()) * 3.0
+		amount += calcAmountNewRelease(rental.DaysRented())
 	case CHILDRENS:
 		amount += 1.5
 		if rental.DaysRented() > 3 {
@@ -41,6 +41,10 @@ func calcAmountRegular(daysRented int) float64 {
 		amount += float64(daysRented-2) * 1.5
 	}
 	return amount
+}
+
+func calcAmountNewRelease(daysRented int) float64 {
+	return float64(daysRented) * 3.0
 }
 
 func calcRenterPoints(rental *Rental) int {
