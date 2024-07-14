@@ -2,21 +2,14 @@ package rental
 
 import "testing"
 
-type CustomerTest struct {
-}
-
-func NewCustomerTest() (rcvr *CustomerTest) {
-	rcvr = &CustomerTest{}
-	return
-}
 func TestCustomer(t *testing.T) {
-	customer := NewCustomer("AnuchitO")
-	customer.rentals = append(customer.rentals, NewRental(NewRegular("Kingsman"), 2))
-	customer.rentals = append(customer.rentals, NewRental(NewRegular("Iron Man"), 3))
-	customer.rentals = append(customer.rentals, NewRental(NewNewRelease("The Avengers"), 1))
-	customer.rentals = append(customer.rentals, NewRental(NewNewRelease("Shang-chi"), 2))
-	customer.rentals = append(customer.rentals, NewRental(NewChildren("Ant-Man"), 3))
-	customer.rentals = append(customer.rentals, NewRental(NewChildren("The Batman"), 4))
+	c := NewCustomer("AnuchitO")
+	c.rentals = append(c.rentals, NewRental(NewRegular("Kingsman"), 2))
+	c.rentals = append(c.rentals, NewRental(NewRegular("Iron Man"), 3))
+	c.rentals = append(c.rentals, NewRental(NewNewRelease("The Avengers"), 1))
+	c.rentals = append(c.rentals, NewRental(NewNewRelease("Shang-chi"), 2))
+	c.rentals = append(c.rentals, NewRental(NewChildren("Ant-Man"), 3))
+	c.rentals = append(c.rentals, NewRental(NewChildren("The Batman"), 4))
 
 	want := `Rental Record for AnuchitO
 	Kingsman	2.0
@@ -28,7 +21,7 @@ func TestCustomer(t *testing.T) {
 Amount owed is 19.0
 You earned 7 frequent renter points`
 
-	if want != customer.Statement() {
-		t.Errorf("Expect \n%v\n, got \n%v", want, customer.Statement())
+	if want != c.Statement() {
+		t.Errorf("Expect \n%v\n, got \n%v", want, c.Statement())
 	}
 }
