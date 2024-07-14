@@ -24,7 +24,7 @@ func (c *Customer) Statement() string {
 		bill.Items = append(bill.Items, BillItem{
 			MovieTitle: rental.Movie().Title(),
 			Amount:     calcAmount(rental),
-			Points:     calcEachRenterPoints(rental),
+			Points:     calcRenterPoints(rental),
 		})
 	}
 
@@ -54,9 +54,9 @@ func calcAmount(rental *Rental) float64 {
 	return amount
 }
 
-func calcEachRenterPoints(each *Rental) int {
+func calcRenterPoints(rental *Rental) int {
 	points := 1
-	if each.Movie().PriceCode() == NEW_RELEASE && each.DaysRented() > 1 {
+	if rental.Movie().PriceCode() == NEW_RELEASE && rental.DaysRented() > 1 {
 		points++
 	}
 	return points
