@@ -28,5 +28,5 @@ func (c *Customer) Statement() string {
 		)
 	}
 
-	return plainText(*bill)
+	return bill.PlainText()
 }

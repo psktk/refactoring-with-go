@@ -40,7 +40,7 @@ func TestPlainText(t *testing.T) {
 Amount owed is 19.0
 You earned 7 frequent renter points`
 
-	got := plainText(bill)
+	got := bill.PlainText()
 	if want != got {
 		t.Errorf("Expect \n%v\n, got \n%v", want, got)
 	}

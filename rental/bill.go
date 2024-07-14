@@ -26,15 +26,15 @@ func (b *Bill) AddItem(movieTitle string, amount float64, points int) {
 	b.TotalPoints += points
 }
 
-func plainText(bill Bill) string {
-	result := fmt.Sprintf("%v%v%v", "Rental Record for ", bill.CustomerName, "\n")
+func (b *Bill) PlainText() string {
+	result := fmt.Sprintf("%v%v%v", "Rental Record for ", b.CustomerName, "\n")
 
-	for _, item := range bill.Items {
+	for _, item := range b.Items {
 		result += fmt.Sprintf("%v%v%v%.1f%v", "\t", item.MovieTitle, "\t", item.Amount, "\n")
 	}
 
-	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", bill.TotalAmount, "\n")
-	result += fmt.Sprintf("%v%v%v", "You earned ", bill.TotalPoints, " frequent renter points")
+	result += fmt.Sprintf("%v%.1f%v", "Amount owed is ", b.TotalAmount, "\n")
+	result += fmt.Sprintf("%v%v%v", "You earned ", b.TotalPoints, " frequent renter points")
 
 	return result
 }
