@@ -34,34 +34,6 @@ func (c *Customer) Statement() string {
 	return plainText(bill)
 }
 
-func calcAmount(rental *Rental) float64 {
-	amount := 0.0
-	switch rental.Movie().PriceCode() {
-	case REGULAR:
-		amount += 2
-		if rental.DaysRented() > 2 {
-			amount += float64(rental.DaysRented()-2) * 1.5
-		}
-	case NEW_RELEASE:
-		amount += float64(rental.DaysRented()) * 3.0
-	case CHILDRENS:
-		amount += 1.5
-		if rental.DaysRented() > 3 {
-			amount += float64(rental.DaysRented()-3) * 1.5
-		}
-	}
-
-	return amount
-}
-
-func calcRenterPoints(rental *Rental) int {
-	points := 1
-	if rental.Movie().PriceCode() == NEW_RELEASE && rental.DaysRented() > 1 {
-		points++
-	}
-	return points
-}
-
 func totalAmount(items []BillItem) (total float64) {
 	for _, item := range items {
 		total += item.Amount
