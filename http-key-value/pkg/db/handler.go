@@ -82,38 +82,28 @@ type ErrorJSON struct {
 func (fn ErrorMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	err := fn(w, r)
 	if err != nil {
-		switch err.(type) {
+		var statusCode int
+
+		switch e := err.(type) {
 		case *HTTPError:
-			e := err.(*HTTPError)
-			info := &ErrorJSON{
-				Message: e.Error(),
-			}
-			body, err := json.Marshal(info)
-			if err != nil {
-				fmt.Printf("Could not encode error data: %v", err)
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-			}
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(e.StatusCode)
-			_, err = w.Write(body)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-			}
+			statusCode = e.StatusCode
 		default:
-			info := &ErrorJSON{
-				Message: err.Error(),
-			}
-			body, err := json.Marshal(info)
-			if err != nil {
-				fmt.Printf("Could not encode error data: %v", err)
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-			}
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusInternalServerError)
-			_, err = w.Write(body)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-			}
+			statusCode = http.StatusInternalServerError
+		}
+
+		info := &ErrorJSON{
+			Message: err.Error(),
+		}
+		body, err := json.Marshal(info)
+		if err != nil {
+			fmt.Printf("Could not encode error data: %v", err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(statusCode)
+		_, err = w.Write(body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
 	}
 }
