@@ -3,10 +3,13 @@ package db
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestSingleHttpDelete(t *testing.T) {
@@ -73,4 +76,26 @@ func TestSingleHttpSetAndGet(t *testing.T) {
 	if string(body) != string(value) {
 		t.Fatalf("body expected %s, got %s", value, body)
 	}
+}
+
+func TestVersionHandler(t *testing.T) {
+	// setup
+	before(testdb)
+	defer teardown(testdb)
+	r := NewMainHandler(testdb)
+	srv := httptest.NewServer(r)
+
+	// act
+	resp, err := http.Get(fmt.Sprintf("%s/version", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body, err := io.ReadAll(resp.Body)
+	defer resp.Body.Close()
+
+	assert.NoError(t, err)
+	assert.Equal(t, `{"buildTime":"unset","commit":"unset","release":"unset"}`, string(body))
 }
