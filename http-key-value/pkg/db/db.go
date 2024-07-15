@@ -48,9 +48,6 @@ func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("entity size file write error %v", err)
 	}
-	if err != nil {
-		return 0, fmt.Errorf("entity data file write error %v", err)
-	}
 	return offset, nil
 }
 
