@@ -18,14 +18,14 @@ func NewMainHandler(filename string) http.Handler {
 	service := NewService(mydb)
 	myhandler := NewHandler(service)
 	r.Handle("/db/", ErrorMiddleware(myhandler.HandleDb))
-	r.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
-	r.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
+	r.HandleFunc("/healthz", ok)
+	r.HandleFunc("/readyz", ok)
 	r.Handle("/version", ErrorMiddleware(versionHandler))
 	return r
+}
+
+func ok(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
 }
 
 func versionHandler(w http.ResponseWriter, r *http.Request) error {
