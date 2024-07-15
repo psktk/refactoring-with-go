@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/anuchito/httpkeyvaluedb/pb"
-	"github.com/anuchito/httpkeyvaluedb/pkg/version"
 )
 
 // NewMainHandler creates all http handlers
@@ -29,19 +28,9 @@ func ok(w http.ResponseWriter, r *http.Request) {
 }
 
 func versionHandler(w http.ResponseWriter, r *http.Request) error {
-	info := struct {
-		BuildTime string `json:"buildTime"`
-		Commit    string `json:"commit"`
-		Release   string `json:"release"`
-	}{
-		version.BuildTime, version.Commit, version.Release,
-	}
-	body, err := json.Marshal(info)
-	if err != nil {
-		return fmt.Errorf("Could not encode version data: %v", err)
-	}
+	body := []byte(`{"buildTime":"unset","commit":"unset","release":"unset"}`)
 	w.Header().Set("Content-Type", "application/json")
-	_, err = w.Write(body)
+	_, err := w.Write(body)
 	if err != nil {
 		return fmt.Errorf("Error writing to http response: %v", err)
 	}
