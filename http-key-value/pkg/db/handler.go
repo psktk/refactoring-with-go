@@ -123,6 +123,10 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 		return BadRequest(err, "requested key not valid")
 	}
 
+	return h.chooseHandler(w, r, key)
+}
+
+func (h *Handler) chooseHandler(w http.ResponseWriter, r *http.Request, key string) error {
 	switch r.Method {
 	case http.MethodGet:
 		return h.getHandler(w, r, key)
