@@ -22,13 +22,17 @@ func NewMainHandler(filename string) http.Handler {
 	return r
 }
 
+func setContentTypeJSON(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+}
+
 func ok(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
 func versionHandler(w http.ResponseWriter, r *http.Request) error {
 	body := []byte(`{"buildTime":"unset","commit":"unset","release":"unset"}`)
-	w.Header().Set("Content-Type", "application/json")
+	setContentTypeJSON(w)
 	_, err := w.Write(body)
 	if err != nil {
 		return fmt.Errorf("Error writing to http response: %v", err)
@@ -82,7 +86,7 @@ func handleError(err error, w http.ResponseWriter) {
 	statusCode := statusCode(err)
 
 	body := []byte(fmt.Sprintf(`{"message":"%v"}`, err.Error()))
-	w.Header().Set("Content-Type", "application/json")
+	setContentTypeJSON(w)
 	w.WriteHeader(statusCode)
 	_, err = w.Write(body)
 	if err != nil {
@@ -167,7 +171,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request, key string)
 	}
 
 	if r.URL.Query().Get("format") == "json" {
-		w.Header().Set("Content-Type", "application/json")
+		setContentTypeJSON(w)
 	}
 	fmt.Fprintf(w, "%s", entity.Value)
 	return nil
