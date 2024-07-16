@@ -105,5 +105,17 @@ func TestBadRequest(t *testing.T) {
 
 	e, ok := err.(*HTTPError)
 	assert.True(t, ok)
+	assert.Equal(t, assert.AnError, e.Err)
 	assert.Equal(t, http.StatusBadRequest, e.StatusCode)
+	assert.Equal(t, "some message", e.Message)
+}
+
+func TestNotFound(t *testing.T) {
+	err := NotFound("NOT FOUND")
+
+	e, ok := err.(*HTTPError)
+	assert.True(t, ok)
+	assert.Equal(t, "", e.Err.Error())
+	assert.Equal(t, http.StatusNotFound, e.StatusCode)
+	assert.Equal(t, "NOT FOUND", e.Message)
 }
