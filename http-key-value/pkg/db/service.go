@@ -1,6 +1,10 @@
 package db
 
-import "github.com/anuchito/httpkeyvaluedb/pb"
+import (
+	"log"
+
+	"github.com/anuchito/httpkeyvaluedb/pb"
+)
 
 // Service provides all database methods
 type Service struct {
@@ -22,7 +26,7 @@ func NewService(db *Db) *Service {
 
 	err := db.Recover()
 	if err != nil {
-		panic("error recovering from given filename: " + err.Error())
+		log.Fatal("error recovering from given filename: " + err.Error())
 	}
 
 	// start single background thread for SET request in order to prevent
