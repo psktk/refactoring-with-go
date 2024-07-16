@@ -95,6 +95,10 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{service: service}
 }
 
+func BadRequest(err error, message string) error {
+	return NewHTTPError(err, http.StatusBadRequest, message)
+}
+
 func getID(s string) (string, error) {
 	id := strings.TrimPrefix(s, "/db/")
 	arr := strings.Split(id, "/")
@@ -119,11 +123,11 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return BadRequest(err, "requested key not valid")
 	}
 
 	if r.Header.Get("Content-Type") != "application/octet-stream" {
-		return NewHTTPError(fmt.Errorf(""), http.StatusBadRequest, "Mime-Type not supported, application/octet-stream is supported")
+		return BadRequest(fmt.Errorf(""), "Mime-Type not supported, application/octet-stream is supported")
 	}
 
 	body, err := ioutil.ReadAll(r.Body)
@@ -142,7 +146,7 @@ func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return BadRequest(err, "requested key not valid")
 	}
 	entity, err := h.service.Get(key)
 	if err != nil {
@@ -162,11 +166,11 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) deleteHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return BadRequest(err, "requested key not valid")
 	}
 	err = h.service.Delete(key)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key does not exist")
+		return BadRequest(err, "requested key does not exist")
 	}
 	w.WriteHeader(http.StatusOK)
 	return nil
