@@ -119,3 +119,13 @@ func TestNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, e.StatusCode)
 	assert.Equal(t, "NOT FOUND", e.Message)
 }
+
+func TestInternalServerError(t *testing.T) {
+	err := InternalServerError(assert.AnError, "some error")
+
+	e, ok := err.(*HTTPError)
+	assert.True(t, ok)
+	assert.Equal(t, assert.AnError, e.Err)
+	assert.Equal(t, http.StatusInternalServerError, e.StatusCode)
+	assert.Equal(t, "some error", e.Message)
+}
