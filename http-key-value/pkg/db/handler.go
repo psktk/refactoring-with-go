@@ -129,7 +129,7 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 	case http.MethodPost:
 		return h.setHandler(w, r, key)
 	case http.MethodDelete:
-		return h.deleteHandler(w, r, key)
+		return h.deleteHandler(w, key)
 	default:
 		return NotFound("NOT FOUND")
 	}
@@ -169,7 +169,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request, key string)
 	return nil
 }
 
-func (h *Handler) deleteHandler(w http.ResponseWriter, r *http.Request, key string) error {
+func (h *Handler) deleteHandler(w http.ResponseWriter, key string) error {
 	err := h.service.Delete(key)
 	if err != nil {
 		return BadRequest(err, "requested key does not exist")
