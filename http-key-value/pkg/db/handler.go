@@ -99,6 +99,10 @@ func BadRequest(err error, message string) error {
 	return NewHTTPError(err, http.StatusBadRequest, message)
 }
 
+func NotFound(message string) error {
+	return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, message)
+}
+
 func getID(s string) (string, error) {
 	id := strings.TrimPrefix(s, "/db/")
 	arr := strings.Split(id, "/")
@@ -117,7 +121,7 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 	} else if r.Method == "DELETE" {
 		return h.deleteHandler(w, r)
 	}
-	return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "NOT FOUND")
+	return NotFound("NOT FOUND")
 }
 
 func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
@@ -153,7 +157,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 		return NewHTTPError(err, http.StatusInternalServerError, "error GET the requested key")
 	}
 	if entity == nil {
-		return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "key does not exist")
+		return NotFound("key does not exist")
 	}
 
 	if r.URL.Query().Get("format") == "json" {
