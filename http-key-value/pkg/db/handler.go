@@ -103,6 +103,10 @@ func NotFound(message string) error {
 	return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, message)
 }
 
+func InternalServerError(err error, message string) error {
+	return NewHTTPError(err, http.StatusInternalServerError, message)
+}
+
 func getID(s string) (string, error) {
 	id := strings.TrimPrefix(s, "/db/")
 	arr := strings.Split(id, "/")
@@ -154,7 +158,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 	}
 	entity, err := h.service.Get(key)
 	if err != nil {
-		return NewHTTPError(err, http.StatusInternalServerError, "error GET the requested key")
+		return InternalServerError(err, "error GET the requested key")
 	}
 	if entity == nil {
 		return NotFound("key does not exist")
