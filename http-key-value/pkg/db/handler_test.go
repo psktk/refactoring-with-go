@@ -78,6 +78,29 @@ func TestSingleHttpSetAndGet(t *testing.T) {
 	}
 }
 
+func TestHealthAndReady(t *testing.T) {
+	// setup
+	before(testdb)
+	defer teardown(testdb)
+	r := NewMainHandler(testdb)
+	srv := httptest.NewServer(r)
+
+	// act
+	resp, err := http.Get(fmt.Sprintf("%s/healthz", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	resp, err = http.Get(fmt.Sprintf("%s/readyz", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
 func TestVersionHandler(t *testing.T) {
 	// setup
 	before(testdb)
