@@ -41,27 +41,15 @@ func NewService(db *Db) *Service {
 func (s *Service) Set(entity *pb.Entity) error {
 	c := make(chan error)
 	s.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
-	err := <-c
-	if err != nil {
-		return err
-	}
-	return nil
+	return <-c
 }
 
 // Get entity from database with given key
 func (s *Service) Get(key string) (*pb.Entity, error) {
-	entity, err := s.db.Get(key)
-	if err != nil {
-		return nil, err
-	}
-	return entity, nil
+	return s.db.Get(key)
 }
 
 // Delete entity with given key from database
 func (s *Service) Delete(key string) error {
-	err := s.db.Delete(key)
-	if err != nil {
-		return err
-	}
-	return nil
+	return s.db.Delete(key)
 }
