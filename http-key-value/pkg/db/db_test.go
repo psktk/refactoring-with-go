@@ -1,6 +1,7 @@
 package db
 
 import (
+	"log"
 	"os"
 	"reflect"
 	"testing"
@@ -26,7 +27,7 @@ func before(filename string) {
 func teardown(filename string) {
 	err := clean(filename)
 	if err != nil {
-		panic("could not delete db file: " + err.Error())
+		log.Fatalf("could not delete db file: " + err.Error())
 	}
 }
 
