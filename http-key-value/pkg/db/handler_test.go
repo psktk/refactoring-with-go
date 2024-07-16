@@ -99,3 +99,11 @@ func TestVersionHandler(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, `{"buildTime":"unset","commit":"unset","release":"unset"}`, string(body))
 }
+
+func TestBadRequest(t *testing.T) {
+	err := BadRequest(assert.AnError, "some message")
+
+	e, ok := err.(*HTTPError)
+	assert.True(t, ok)
+	assert.Equal(t, http.StatusBadRequest, e.StatusCode)
+}
