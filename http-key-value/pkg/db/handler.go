@@ -2,7 +2,7 @@ package db
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strings"
 
@@ -118,27 +118,27 @@ func getID(s string) (string, error) {
 
 // HandleDb handles all http routes
 func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
-	if r.Method == "GET" {
-		return h.getHandler(w, r)
-	} else if r.Method == "POST" {
-		return h.setHandler(w, r)
-	} else if r.Method == "DELETE" {
-		return h.deleteHandler(w, r)
-	}
-	return NotFound("NOT FOUND")
-}
-
-func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
 		return BadRequest(err, "requested key not valid")
 	}
 
+	if r.Method == "GET" {
+		return h.getHandler(w, r, key)
+	} else if r.Method == "POST" {
+		return h.setHandler(w, r, key)
+	} else if r.Method == "DELETE" {
+		return h.deleteHandler(w, r, key)
+	}
+	return NotFound("NOT FOUND")
+}
+
+func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request, key string) error {
 	if r.Header.Get("Content-Type") != "application/octet-stream" {
 		return BadRequest(fmt.Errorf(""), "Mime-Type not supported, application/octet-stream is supported")
 	}
 
-	body, err := ioutil.ReadAll(r.Body)
+	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		return err
 	}
@@ -151,11 +151,7 @@ func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
-	key, err := getID(r.URL.Path)
-	if err != nil {
-		return BadRequest(err, "requested key not valid")
-	}
+func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request, key string) error {
 	entity, err := h.service.Get(key)
 	if err != nil {
 		return InternalServerError(err, "error GET the requested key")
@@ -171,12 +167,8 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func (h *Handler) deleteHandler(w http.ResponseWriter, r *http.Request) error {
-	key, err := getID(r.URL.Path)
-	if err != nil {
-		return BadRequest(err, "requested key not valid")
-	}
-	err = h.service.Delete(key)
+func (h *Handler) deleteHandler(w http.ResponseWriter, r *http.Request, key string) error {
+	err := h.service.Delete(key)
 	if err != nil {
 		return BadRequest(err, "requested key does not exist")
 	}
