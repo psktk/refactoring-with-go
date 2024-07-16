@@ -83,11 +83,9 @@ func statusCode(err error) int {
 }
 
 func handleError(err error, w http.ResponseWriter) {
-	statusCode := statusCode(err)
-
 	body := []byte(fmt.Sprintf(`{"message":"%v"}`, err.Error()))
 	setContentTypeJSON(w)
-	w.WriteHeader(statusCode)
+	w.WriteHeader(statusCode(err))
 	_, err = w.Write(body)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
