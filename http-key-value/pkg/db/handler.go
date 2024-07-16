@@ -123,14 +123,16 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 		return BadRequest(err, "requested key not valid")
 	}
 
-	if r.Method == "GET" {
+	switch r.Method {
+	case http.MethodGet:
 		return h.getHandler(w, r, key)
-	} else if r.Method == "POST" {
+	case http.MethodPost:
 		return h.setHandler(w, r, key)
-	} else if r.Method == "DELETE" {
+	case http.MethodDelete:
 		return h.deleteHandler(w, r, key)
+	default:
+		return NotFound("NOT FOUND")
 	}
-	return NotFound("NOT FOUND")
 }
 
 func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request, key string) error {
