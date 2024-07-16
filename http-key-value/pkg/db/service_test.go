@@ -45,6 +45,9 @@ func TestSingleServiceDelete(t *testing.T) {
 		t.Fatalf("error append")
 	}
 	err = service.Delete(key)
+	if err != nil {
+		t.Fatalf("error delete: %v", err)
+	}
 	readEntity, err := service.Get(key)
 	if readEntity != nil || err != nil {
 		t.Fatalf("readEntity expected nil, got %v", readEntity)
