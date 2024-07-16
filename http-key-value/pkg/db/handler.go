@@ -65,14 +65,7 @@ type ErrorMiddleware func(http.ResponseWriter, *http.Request) error
 func (fn ErrorMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	err := fn(w, r)
 	if err != nil {
-		var statusCode int
-
-		switch e := err.(type) {
-		case *HTTPError:
-			statusCode = e.StatusCode
-		default:
-			statusCode = http.StatusInternalServerError
-		}
+		statusCode := statusCode(err)
 
 		body := []byte(fmt.Sprintf(`{"message":"%v"}`, err.Error()))
 		w.Header().Set("Content-Type", "application/json")
@@ -81,6 +74,15 @@ func (fn ErrorMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
+	}
+}
+
+func statusCode(err error) int {
+	switch e := err.(type) {
+	case *HTTPError:
+		return e.StatusCode
+	default:
+		return http.StatusInternalServerError
 	}
 }
 
