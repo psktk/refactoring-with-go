@@ -92,7 +92,7 @@ func (db *Db) Get(key string) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
-	entity, err := db.readPbData(size)
+	entity, err := readPbData(db.fileRead, size)
 	if err != nil {
 		return nil, fmt.Errorf("key readData error, %v", err)
 	}
@@ -134,7 +134,7 @@ func (db *Db) Recover() error {
 		if err != nil {
 			return fmt.Errorf("read size error, %v", err)
 		}
-		entity, err := db.readPbData(size)
+		entity, err := readPbData(db.fileRead, size)
 		if err != nil && err == io.EOF {
 			break
 		}
@@ -147,19 +147,19 @@ func (db *Db) Recover() error {
 	return nil
 }
 
-func (db *Db) readPbData(lengthOf uint64) (*pb.Entity, error) {
+func readPbData(file *os.File, lengthOf uint64) (*pb.Entity, error) {
 	dataBuf := make([]byte, lengthOf)
-	_, err := db.fileRead.Read(dataBuf)
+	_, err := file.Read(dataBuf)
 	if err != nil {
 		return nil, err
 	}
 
 	entity := &pb.Entity{}
 	err = proto.Unmarshal(dataBuf, entity)
-
 	if err != nil {
 		return nil, fmt.Errorf("proto unmarshal error %v", err)
 	}
+
 	return entity, nil
 }
 
