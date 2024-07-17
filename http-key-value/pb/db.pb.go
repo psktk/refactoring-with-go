@@ -39,6 +39,13 @@ func (m *Entity) String() string            { return proto.CompactTextString(m) 
 func (*Entity) ProtoMessage()               {}
 func (*Entity) Descriptor() ([]byte, []int) { return fileDescriptor0, []int{0} }
 
+func (m *Entity) Get() *Entity {
+	if m == nil || m.Tombstone {
+		return nil
+	}
+	return m
+}
+
 func (m *Entity) GetTombstone() bool {
 	if m != nil {
 		return m.Tombstone
