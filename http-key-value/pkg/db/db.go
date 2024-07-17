@@ -30,25 +30,31 @@ func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	return buf
 }
 
+func seekAndWrite(file *os.File, data []byte) (int64, error) {
+	offset, err := file.Seek(0, 2)
+	if err != nil {
+		return 0, fmt.Errorf("file seek error %v", err)
+	}
+
+	byteBuffer := writeBinaryBufferLength(data)
+	_, err = byteBuffer.Write(data)
+	if err != nil {
+		return 0, fmt.Errorf("error writing byte buffer %v", err)
+	}
+	_, err = file.Write(byteBuffer.Bytes())
+	if err != nil {
+		return 0, fmt.Errorf("entity size file write error %v", err)
+	}
+
+	return offset, nil
+}
+
 func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 	entityBytes, err := proto.Marshal(entity)
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
-	byteBuffer := writeBinaryBufferLength(entityBytes)
-	offset, err := db.fileWrite.Seek(0, 2)
-	if err != nil {
-		return 0, fmt.Errorf("file seek error %v", err)
-	}
-	_, err = byteBuffer.Write(entityBytes)
-	if err != nil {
-		return 0, fmt.Errorf("error writing byte buffer %v", err)
-	}
-	_, err = db.fileWrite.Write(byteBuffer.Bytes())
-	if err != nil {
-		return 0, fmt.Errorf("entity size file write error %v", err)
-	}
-	return offset, nil
+	return seekAndWrite(db.fileWrite, entityBytes)
 }
 
 // Set / stores a key-value pair in the database
