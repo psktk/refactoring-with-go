@@ -84,15 +84,19 @@ func (db *Db) Get(key string) (*pb.Entity, error) {
 	if !ok {
 		return nil, nil
 	}
-	_, err := db.fileRead.Seek(offset, 0)
+	return seekAndRead(db.fileRead, offset)
+}
+
+func seekAndRead(file *os.File, offset int64) (*pb.Entity, error) {
+	_, err := file.Seek(offset, 0)
 	if err != nil {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
-	size, err := readSize(db.fileRead)
+	size, err := readSize(file)
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
-	entity, err := readPbData(db.fileRead, size)
+	entity, err := readPbData(file, size)
 	if err != nil {
 		return nil, fmt.Errorf("key readData error, %v", err)
 	}
