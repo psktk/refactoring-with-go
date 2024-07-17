@@ -8,21 +8,18 @@ import (
 
 // Service provides all database methods
 type Service struct {
-	db                *Db
-	SetRequestChannel chan *SetRequest
-}
-
-// SetRequest is input for the worker non-buffered channel. Response will be
-// send to the resultChannel
-type SetRequest struct {
-	Entity        *pb.Entity
-	ResultChannel chan error
+	db        *Db
+	queryChan chan *pb.Entity
+	errChan   chan error
 }
 
 // NewService creates a new db-service based on the given db reference
 func NewService(db *Db) *Service {
-	c := make(chan *SetRequest)
-	s := &Service{db: db, SetRequestChannel: c}
+	s := &Service{
+		db:        db,
+		queryChan: make(chan *pb.Entity),
+		errChan:   make(chan error),
+	}
 
 	err := db.Recover()
 	if err != nil {
@@ -31,21 +28,19 @@ func NewService(db *Db) *Service {
 
 	// start single background thread for SET request in order to prevent
 	// concurrency issues during save.
-	go func(queryChan <-chan *SetRequest) {
+	go func(queryChan <-chan *pb.Entity) {
 		for request := range queryChan {
-			err := s.db.Set(request.Entity)
-			request.ResultChannel <- err
+			s.errChan <- s.db.Set(request)
 		}
-	}(c)
+	}(s.queryChan)
 
 	return s
 }
 
 // Set and stores given entity
 func (s *Service) Set(entity *pb.Entity) error {
-	c := make(chan error)
-	s.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
-	return <-c
+	s.queryChan <- entity
+	return <-s.errChan
 }
 
 // Get entity from database with given key
