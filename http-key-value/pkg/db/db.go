@@ -158,12 +158,17 @@ func (db *Db) readPbData(lengthOf uint64) (*pb.Entity, error) {
 	return entity, nil
 }
 
-// NewDb return a new intialized Db
-func NewDb(filename string) *Db {
+func openFileWrite(filename string) *os.File {
 	fileWrite, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		log.Fatalf("error file opening for write")
 	}
+	return fileWrite
+}
+
+// NewDb return a new intialized Db
+func NewDb(filename string) *Db {
+	fileWrite := openFileWrite(filename)
 	fileRead, err := os.OpenFile(filename, os.O_RDONLY, 0644)
 	if err != nil {
 		log.Fatalf("error file opening for read")
