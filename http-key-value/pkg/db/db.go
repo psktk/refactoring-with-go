@@ -166,13 +166,18 @@ func openFileWrite(filename string) *os.File {
 	return fileWrite
 }
 
-// NewDb return a new intialized Db
-func NewDb(filename string) *Db {
-	fileWrite := openFileWrite(filename)
+func openFileRead(filename string) *os.File {
 	fileRead, err := os.OpenFile(filename, os.O_RDONLY, 0644)
 	if err != nil {
 		log.Fatalf("error file opening for read")
 	}
+	return fileRead
+}
+
+// NewDb return a new intialized Db
+func NewDb(filename string) *Db {
+	fileWrite := openFileWrite(filename)
+	fileRead := openFileRead(filename)
 	offsetMap := make(map[string]int64)
 	db := &Db{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap}
 	return db
