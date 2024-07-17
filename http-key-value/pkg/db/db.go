@@ -88,7 +88,7 @@ func (db *Db) Get(key string) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
-	size, err := db.readSize()
+	size, err := readSize(db.fileRead)
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
@@ -102,16 +102,15 @@ func (db *Db) Get(key string) (*pb.Entity, error) {
 	return entity, nil
 }
 
-func (db *Db) readSize() (uint64, error) {
-	intsize := 8
-	byteBuffer := make([]byte, intsize)
-	_, err := db.fileRead.Read(byteBuffer)
+func readSize(file *os.File) (uint64, error) {
+	byteBuffer := make([]byte, 8)
+	_, err := file.Read(byteBuffer)
 	if err != nil {
 		return 0, err
 	}
-	var b = bytes.NewReader(byteBuffer)
+
 	var readSize uint64
-	err = binary.Read(b, binary.LittleEndian, &readSize)
+	err = binary.Read(bytes.NewReader(byteBuffer), binary.LittleEndian, &readSize)
 	if err != nil {
 		return 0, err
 	}
@@ -128,7 +127,7 @@ func (db *Db) Recover() error {
 	}
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
-		size, err := db.readSize()
+		size, err := readSize(db.fileRead)
 		if err != nil && err == io.EOF {
 			break
 		}
