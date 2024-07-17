@@ -28,11 +28,11 @@ func NewService(db *Db) *Service {
 
 	// start single background thread for SET request in order to prevent
 	// concurrency issues during save.
-	go func(queryChan <-chan *pb.Entity) {
-		for request := range queryChan {
+	go func() {
+		for request := range s.queryChan {
 			s.errChan <- s.db.Set(request)
 		}
-	}(s.queryChan)
+	}()
 
 	return s
 }
