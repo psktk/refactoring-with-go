@@ -26,15 +26,17 @@ func NewService(db *Db) *Service {
 		log.Fatal("error recovering from given filename: " + err.Error())
 	}
 
-	// start single background thread for SET request in order to prevent
-	// concurrency issues during save.
-	go func() {
-		for request := range s.queryChan {
-			s.errChan <- s.db.Set(request)
-		}
-	}()
+	go s.run()
 
 	return s
+}
+
+// run starts single background thread for SET request in order to prevent
+// concurrency issues during save.
+func (s *Service) run() {
+	for entity := range s.queryChan {
+		s.errChan <- s.db.Set(entity)
+	}
 }
 
 // Set and stores given entity
