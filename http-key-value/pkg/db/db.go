@@ -174,11 +174,12 @@ func openFileRead(filename string) *os.File {
 	return fileRead
 }
 
-// NewDb return a new intialized Db
+// NewDb return a new initialized Db
 func NewDb(filename string) *Db {
-	fileWrite := openFileWrite(filename)
-	fileRead := openFileRead(filename)
-	offsetMap := make(map[string]int64)
-	db := &Db{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap}
-	return db
+	return &Db{
+		filename:  filename,
+		fileWrite: openFileWrite(filename),
+		fileRead:  openFileRead(filename),
+		offsetMap: make(map[string]int64),
+	}
 }
