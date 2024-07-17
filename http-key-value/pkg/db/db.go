@@ -30,18 +30,24 @@ func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	return buf
 }
 
+func writeBuffer(data []byte) (*bytes.Buffer, error) {
+	buf := writeBinaryBufferLength(data)
+	_, err := buf.Write(data) // err is always nil
+	return buf, err
+}
+
 func seekAndWrite(file *os.File, data []byte) (int64, error) {
 	offset, err := file.Seek(0, 2)
 	if err != nil {
 		return 0, fmt.Errorf("file seek error %v", err)
 	}
 
-	byteBuffer := writeBinaryBufferLength(data)
-	_, err = byteBuffer.Write(data)
+	buffer, err := writeBuffer(data)
 	if err != nil {
 		return 0, fmt.Errorf("error writing byte buffer %v", err)
 	}
-	_, err = file.Write(byteBuffer.Bytes())
+
+	_, err = file.Write(buffer.Bytes())
 	if err != nil {
 		return 0, fmt.Errorf("entity size file write error %v", err)
 	}
