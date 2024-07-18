@@ -141,12 +141,9 @@ func readSize(file *os.File) (uint64, error) {
 		return 0, err
 	}
 
-	var readSize uint64
-	err = binary.Read(bytes.NewReader(byteBuffer), binary.LittleEndian, &readSize)
-	if err != nil {
-		return 0, err
-	}
-	return readSize, nil
+	var size uint64
+	err = binary.Read(bytes.NewReader(byteBuffer), binary.LittleEndian, &size)
+	return size, err
 }
 
 // Recover from a crash and populate in-memory hashmap from existing file
