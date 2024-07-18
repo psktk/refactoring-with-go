@@ -13,8 +13,7 @@ import (
 func NewMainHandler(filename string) http.Handler {
 	r := http.NewServeMux()
 	db := NewDb(filename)
-	s := NewService(db)
-	h := NewHandler(s)
+	h := NewHandler(db)
 	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
 	r.HandleFunc("/healthz", ok)
 	r.HandleFunc("/readyz", ok)
@@ -42,7 +41,7 @@ func versionHandler(w http.ResponseWriter, r *http.Request) error {
 
 // Handler holds all http methods
 type Handler struct {
-	service *Service
+	db *Db
 }
 
 // HTTPError contains http status code
@@ -93,8 +92,8 @@ func handleError(err error, w http.ResponseWriter) {
 }
 
 // NewHandler is a constructor of all handlers
-func NewHandler(service *Service) *Handler {
-	return &Handler{service: service}
+func NewHandler(db *Db) *Handler {
+	return &Handler{db: db}
 }
 
 func BadRequest(err error, message string) error {
@@ -151,7 +150,7 @@ func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request, key string)
 		return err
 	}
 	entity := &pb.Entity{Key: key, Value: body}
-	err = h.service.Set(entity)
+	err = h.db.Set(entity)
 	if err != nil {
 		return err
 	}
@@ -160,7 +159,7 @@ func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request, key string)
 }
 
 func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request, key string) error {
-	entity, err := h.service.Get(key)
+	entity, err := h.db.Get(key)
 	if err != nil {
 		return InternalServerError(err, "error GET the requested key")
 	}
@@ -176,7 +175,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request, key string)
 }
 
 func (h *Handler) deleteHandler(w http.ResponseWriter, key string) error {
-	err := h.service.Delete(key)
+	err := h.db.Delete(key)
 	if err != nil {
 		return BadRequest(err, "requested key does not exist")
 	}

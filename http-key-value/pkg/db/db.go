@@ -18,6 +18,8 @@ type Db struct {
 	fileWrite *os.File
 	fileRead  *os.File
 	offsetMap map[string]int64
+	queryChan chan *pb.Entity
+	errChan   chan error
 }
 
 func writeBinaryBufferLength(data []byte) *bytes.Buffer {
@@ -65,6 +67,12 @@ func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 
 // Set / stores a key-value pair in the database
 func (db *Db) Set(entity *pb.Entity) error {
+	db.queryChan <- entity
+	return <-db.errChan
+}
+
+// set sets entity received from queryChan
+func (db *Db) set(entity *pb.Entity) error {
 	offset, err := db.pbAppend(entity)
 	if err != nil {
 		return err
@@ -188,10 +196,29 @@ func openFileRead(filename string) *os.File {
 
 // NewDb return a new initialized Db
 func NewDb(filename string) *Db {
-	return &Db{
+	db := &Db{
 		filename:  filename,
 		fileWrite: openFileWrite(filename),
 		fileRead:  openFileRead(filename),
 		offsetMap: make(map[string]int64),
+		queryChan: make(chan *pb.Entity),
+		errChan:   make(chan error),
+	}
+
+	err := db.Recover()
+	if err != nil {
+		log.Fatal("error recovering from given filename: " + err.Error())
+	}
+
+	go db.run()
+
+	return db
+}
+
+// run starts single background thread for SET request in order to prevent
+// concurrency issues during save.
+func (db *Db) run() {
+	for entity := range db.queryChan {
+		db.errChan <- db.set(entity)
 	}
 }
