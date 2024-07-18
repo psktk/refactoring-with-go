@@ -38,31 +38,28 @@ func writeBuffer(data []byte) (*bytes.Buffer, error) {
 	return buf, err
 }
 
-func seekAndWrite(file *os.File, data []byte) (int64, error) {
-	offset, err := file.Seek(0, 2)
-	if err != nil {
-		return 0, fmt.Errorf("file seek error %v", err)
-	}
-
-	buffer, err := writeBuffer(data)
-	if err != nil {
-		return 0, fmt.Errorf("error writing byte buffer %v", err)
-	}
-
-	_, err = file.Write(buffer.Bytes())
-	if err != nil {
-		return 0, fmt.Errorf("entity size file write error %v", err)
-	}
-
-	return offset, nil
-}
-
 func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 	entityBytes, err := proto.Marshal(entity)
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
-	return seekAndWrite(db.fileWrite, entityBytes)
+
+	offset, err := db.fileWrite.Seek(0, 2)
+	if err != nil {
+		return 0, fmt.Errorf("file seek error %v", err)
+	}
+
+	buffer, err := writeBuffer(entityBytes)
+	if err != nil {
+		return 0, fmt.Errorf("error writing byte buffer %v", err)
+	}
+
+	_, err = db.fileWrite.Write(buffer.Bytes())
+	if err != nil {
+		return 0, fmt.Errorf("entity size file write error %v", err)
+	}
+
+	return offset, nil
 }
 
 // Set / stores a key-value pair in the database
