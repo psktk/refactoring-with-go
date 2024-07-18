@@ -37,7 +37,7 @@ func teardown(filename string) {
 func TestSingleGet(t *testing.T) {
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	key := "foo-key"
 	value := "foo-value"
 	entity := &pb.Entity{Tombstone: false, Key: key, Value: []byte(value)}
@@ -57,7 +57,7 @@ func TestSingleGet(t *testing.T) {
 func TestMultipleGet(t *testing.T) {
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	key := "foo-key"
 	value := "foo-value"
 	entity := &pb.Entity{Tombstone: false, Key: key, Value: []byte(value)}
@@ -92,7 +92,7 @@ func TestSingleDelete(t *testing.T) {
 	// prepare
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	key := "foo-key"
 	value := "foo-value"
 	entity := &pb.Entity{Tombstone: false, Key: key, Value: []byte(value)}
@@ -114,7 +114,7 @@ func TestSingleRecover(t *testing.T) {
 	// prepare
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	key := "foo-key"
 	value := "foo-value"
 	entity := &pb.Entity{Tombstone: false, Key: key, Value: []byte(value)}
@@ -145,7 +145,7 @@ func TestSingleRecoverWithDelete(t *testing.T) {
 	// prepare
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	key := "foo-key"
 	value := "foo-value"
 	entity := &pb.Entity{Tombstone: false, Key: key, Value: []byte(value)}
@@ -176,7 +176,7 @@ func TestSingleRecoverWithDelete(t *testing.T) {
 func TestMultipleRecover(t *testing.T) {
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 
 	// first item
 	key := "foo-key"
@@ -241,7 +241,7 @@ func TestMultipleSet(t *testing.T) {
 	// prepare testint
 	before(testdb)
 	defer teardown(testdb)
-	db := NewDb(testdb)
+	db := NewDB(testdb)
 	// service := NewService(db)
 
 	var wg sync.WaitGroup

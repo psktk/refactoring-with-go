@@ -12,7 +12,7 @@ import (
 // NewMainHandler creates all http handlers
 func NewMainHandler(filename string) http.Handler {
 	r := http.NewServeMux()
-	db := NewDb(filename)
+	db := NewDB(filename)
 	h := NewHandler(db)
 	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
 	r.HandleFunc("/healthz", ok)
@@ -41,7 +41,7 @@ func versionHandler(w http.ResponseWriter, r *http.Request) error {
 
 // Handler holds all http methods
 type Handler struct {
-	db *Db
+	db *DB
 }
 
 // HTTPError contains http status code
@@ -92,7 +92,7 @@ func handleError(err error, w http.ResponseWriter) {
 }
 
 // NewHandler is a constructor of all handlers
-func NewHandler(db *Db) *Handler {
+func NewHandler(db *DB) *Handler {
 	return &Handler{db: db}
 }
 

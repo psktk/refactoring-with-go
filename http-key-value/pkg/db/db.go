@@ -12,8 +12,8 @@ import (
 	"github.com/golang/protobuf/proto"
 )
 
-// Db type
-type Db struct {
+// DB type
+type DB struct {
 	filename  string
 	fileWrite *os.File
 	fileRead  *os.File
@@ -57,7 +57,7 @@ func seekAndWrite(file *os.File, data []byte) (int64, error) {
 	return offset, nil
 }
 
-func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
+func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 	entityBytes, err := proto.Marshal(entity)
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
@@ -66,13 +66,13 @@ func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 }
 
 // Set / stores a key-value pair in the database
-func (db *Db) Set(entity *pb.Entity) error {
+func (db *DB) Set(entity *pb.Entity) error {
 	db.queryChan <- entity
 	return <-db.errChan
 }
 
 // set sets entity received from queryChan
-func (db *Db) set(entity *pb.Entity) error {
+func (db *DB) set(entity *pb.Entity) error {
 	offset, err := db.pbAppend(entity)
 	if err != nil {
 		return err
@@ -82,7 +82,7 @@ func (db *Db) set(entity *pb.Entity) error {
 }
 
 // Delete an entry for given key from database
-func (db *Db) Delete(key string) error {
+func (db *DB) Delete(key string) error {
 	entity := &pb.Entity{Tombstone: true, Key: key}
 	offset, err := db.pbAppend(entity)
 	if err != nil {
@@ -93,7 +93,7 @@ func (db *Db) Delete(key string) error {
 }
 
 // Get a key-value pair from the database
-func (db *Db) Get(key string) (*pb.Entity, error) {
+func (db *DB) Get(key string) (*pb.Entity, error) {
 	offset, ok := db.offsetMap[key]
 	if !ok {
 		return nil, nil
@@ -133,7 +133,7 @@ func readSize(file *os.File) (uint64, error) {
 }
 
 // Recover from a crash and populate in-memory hashmap from existing file
-func (db *Db) Recover() error {
+func (db *DB) Recover() error {
 	// start reading file at beginning
 	offset := int64(0)
 	_, err := db.fileRead.Seek(offset, 0)
@@ -194,9 +194,9 @@ func openFileRead(filename string) *os.File {
 	return fileRead
 }
 
-// NewDb return a new initialized Db
-func NewDb(filename string) *Db {
-	db := &Db{
+// NewDB return a new initialized DB
+func NewDB(filename string) *DB {
+	db := &DB{
 		filename:  filename,
 		fileWrite: openFileWrite(filename),
 		fileRead:  openFileRead(filename),
@@ -217,7 +217,7 @@ func NewDb(filename string) *Db {
 
 // run starts single background thread for SET request in order to prevent
 // concurrency issues during save.
-func (db *Db) run() {
+func (db *DB) run() {
 	for entity := range db.queryChan {
 		db.errChan <- db.set(entity)
 	}
