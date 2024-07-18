@@ -32,10 +32,19 @@ func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	return buf
 }
 
-func writeBuffer(data []byte) (*bytes.Buffer, error) {
-	buf := writeBinaryBufferLength(data)
-	_, err := buf.Write(data) // err is always nil
-	return buf, err
+func (db *DB) writeFile(data []byte) error {
+	byteBuffer := writeBinaryBufferLength(data)
+	_, err := byteBuffer.Write(data)
+	if err != nil {
+		return fmt.Errorf("error writing byte buffer %v", err)
+	}
+
+	_, err = db.fileWrite.Write(byteBuffer.Bytes())
+	if err != nil {
+		return fmt.Errorf("entity size file write error %v", err)
+	}
+
+	return nil
 }
 
 func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
@@ -49,14 +58,9 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 		return 0, fmt.Errorf("file seek error %v", err)
 	}
 
-	buffer, err := writeBuffer(entityBytes)
+	err = db.writeFile(entityBytes)
 	if err != nil {
-		return 0, fmt.Errorf("error writing byte buffer %v", err)
-	}
-
-	_, err = db.fileWrite.Write(buffer.Bytes())
-	if err != nil {
-		return 0, fmt.Errorf("entity size file write error %v", err)
+		return 0, err
 	}
 
 	return offset, nil
