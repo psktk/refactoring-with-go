@@ -140,7 +140,13 @@ func (db *DB) Recover() error {
 	if err != nil {
 		return fmt.Errorf("file seek error %v", err)
 	}
-	// run through all key-value pairs and populate in-memory hashmap
+
+	return db.readFileToMap()
+}
+
+// run through all key-value pairs and populate in-memory hashmap
+func (db *DB) readFileToMap() error {
+	offset := int64(0)
 	for i := 0; i < 8; i++ {
 		size, err := readSize(db.fileRead)
 		if err == io.EOF {
