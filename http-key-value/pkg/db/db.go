@@ -107,10 +107,16 @@ func seekAndRead(file *os.File, offset int64) (*pb.Entity, error) {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
 	size, err := readSize(file)
+	if err == io.EOF {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
 	entity, err := readPbData(file, size)
+	if err == io.EOF {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("key readData error, %v", err)
 	}
