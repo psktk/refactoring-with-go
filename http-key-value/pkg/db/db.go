@@ -149,8 +149,7 @@ func readSize(file *os.File) (uint64, error) {
 // Recover from a crash and populate in-memory hashmap from existing file
 func (db *DB) Recover() error {
 	// start reading file at beginning
-	offset := int64(0)
-	_, err := db.fileRead.Seek(offset, 0)
+	_, err := db.fileRead.Seek(0, 0)
 	if err != nil {
 		return fmt.Errorf("file seek error %v", err)
 	}
