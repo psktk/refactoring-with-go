@@ -106,24 +106,34 @@ func seekAndRead(file *os.File, offset int64) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
-	size, err := readSize(file)
-	if err == io.EOF {
-		return nil, nil
-	}
+
+	entity, _, err := readFileToPbEntity(file)
 	if err != nil {
-		return nil, fmt.Errorf("read size error, %v", err)
+		return nil, err
 	}
-	entity, err := readPbData(file, size)
-	if err == io.EOF {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("key readData error, %v", err)
-	}
+
 	if entity.Tombstone {
 		return nil, nil
 	}
 	return entity, nil
+}
+
+func readFileToPbEntity(file *os.File) (*pb.Entity, uint64, error) {
+	size, err := readSize(file)
+	if err == io.EOF {
+		return nil, 0, nil
+	}
+	if err != nil {
+		return nil, 0, fmt.Errorf("read size error, %v", err)
+	}
+	entity, err := readPbData(file, size)
+	if err == io.EOF {
+		return nil, 0, nil
+	}
+	if err != nil {
+		return nil, 0, fmt.Errorf("key readData error, %v", err)
+	}
+	return entity, size, nil
 }
 
 func readSize(file *os.File) (uint64, error) {
@@ -157,20 +167,14 @@ func (db *DB) Recover() error {
 func (db *DB) readFileToMap() error {
 	offset := int64(0)
 	for i := 0; i < 8; i++ {
-		size, err := readSize(db.fileRead)
-		if err == io.EOF {
+		entity, size, err := readFileToPbEntity(db.fileRead)
+		if err != nil {
+			return err
+		}
+		if entity == nil {
 			break
 		}
-		if err != nil {
-			return fmt.Errorf("read size error, %v", err)
-		}
-		entity, err := readPbData(db.fileRead, size)
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return fmt.Errorf("key readData error, %v", err)
-		}
+
 		db.offsetMap[entity.Key] = offset
 		offset += int64(size) + int64(8) // calculate next offset
 	}
