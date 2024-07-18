@@ -114,7 +114,10 @@ func seekAndRead(file *os.File, offset int64) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("key readData error, %v", err)
 	}
-	return entity.Get(), nil
+	if entity.Tombstone {
+		return nil, nil
+	}
+	return entity, nil
 }
 
 func readSize(file *os.File) (uint64, error) {
