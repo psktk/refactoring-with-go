@@ -143,14 +143,14 @@ func (db *DB) Recover() error {
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
 		size, err := readSize(db.fileRead)
-		if err != nil && err == io.EOF {
+		if err == io.EOF {
 			break
 		}
 		if err != nil {
 			return fmt.Errorf("read size error, %v", err)
 		}
 		entity, err := readPbData(db.fileRead, size)
-		if err != nil && err == io.EOF {
+		if err == io.EOF {
 			break
 		}
 		if err != nil {
