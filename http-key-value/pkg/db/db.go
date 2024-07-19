@@ -16,8 +16,7 @@ import (
 type DB struct {
 	file      *os.File
 	offsetMap map[string]int64
-	queryChan chan *pb.Entity
-	errChan   chan error
+	setter    *pbSetter
 }
 
 func writeBinaryBufferLength(data []byte) *bytes.Buffer {
@@ -66,11 +65,9 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 
 // Set / stores a key-value pair in the database
 func (db *DB) Set(entity *pb.Entity) error {
-	db.queryChan <- entity
-	return <-db.errChan
+	return db.setter.Do(entity, db.set)
 }
 
-// set sets entity received from queryChan
 func (db *DB) set(entity *pb.Entity) error {
 	offset, err := db.pbAppend(entity)
 	if err != nil {
@@ -202,8 +199,7 @@ func NewDB(filename string) *DB {
 	db := &DB{
 		file:      openFile(filename),
 		offsetMap: make(map[string]int64),
-		queryChan: make(chan *pb.Entity),
-		errChan:   make(chan error),
+		setter:    newSetter(),
 	}
 
 	err := db.Recover()
@@ -211,15 +207,34 @@ func NewDB(filename string) *DB {
 		log.Fatal("error recovering from given filename: " + err.Error())
 	}
 
-	go db.run()
-
 	return db
 }
 
-// run starts single background thread for SET request in order to prevent
-// concurrency issues during save.
-func (db *DB) run() {
-	for entity := range db.queryChan {
-		db.errChan <- db.set(entity)
+type pbSetter struct {
+	queryChan chan *pb.Entity
+	errChan   chan error
+	setFunc   func(*pb.Entity) error
+}
+
+// newSetter starts a single background thread for SET requests in order to prevent
+// concurrency issues during save and returns a setter object.
+func newSetter() *pbSetter {
+	s := &pbSetter{
+		queryChan: make(chan *pb.Entity),
+		errChan:   make(chan error),
 	}
+
+	go func() {
+		for entity := range s.queryChan {
+			s.errChan <- s.setFunc(entity)
+		}
+	}()
+
+	return s
+}
+
+func (s *pbSetter) Do(entity *pb.Entity, setFunc func(*pb.Entity) error) error {
+	s.setFunc = setFunc
+	s.queryChan <- entity
+	return <-s.errChan
 }
