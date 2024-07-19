@@ -14,7 +14,6 @@ import (
 
 // DB type
 type DB struct {
-	filename  string
 	file      *os.File
 	offsetMap map[string]int64
 	queryChan chan *pb.Entity
@@ -201,7 +200,6 @@ func openFile(name string) *os.File {
 // NewDB return a new initialized DB
 func NewDB(filename string) *DB {
 	db := &DB{
-		filename:  filename,
 		file:      openFile(filename),
 		offsetMap: make(map[string]int64),
 		queryChan: make(chan *pb.Entity),
