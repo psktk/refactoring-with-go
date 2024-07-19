@@ -15,8 +15,7 @@ import (
 // DB type
 type DB struct {
 	filename  string
-	fileWrite *os.File
-	fileRead  *os.File
+	file      *os.File
 	offsetMap map[string]int64
 	queryChan chan *pb.Entity
 	errChan   chan error
@@ -39,7 +38,7 @@ func (db *DB) writeFile(data []byte) error {
 		return fmt.Errorf("error writing byte buffer %v", err)
 	}
 
-	_, err = db.fileWrite.Write(byteBuffer.Bytes())
+	_, err = db.file.Write(byteBuffer.Bytes())
 	if err != nil {
 		return fmt.Errorf("entity size file write error %v", err)
 	}
@@ -53,7 +52,7 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
 
-	offset, err := db.fileWrite.Seek(0, 2)
+	offset, err := db.file.Seek(0, 2)
 	if err != nil {
 		return 0, fmt.Errorf("file seek error %v", err)
 	}
@@ -100,12 +99,12 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 		return nil, nil
 	}
 
-	_, err := db.fileRead.Seek(offset, 0)
+	_, err := db.file.Seek(offset, 0)
 	if err != nil {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
 
-	entity, _, err := readFileToPbEntity(db.fileRead)
+	entity, _, err := readFileToPbEntity(db.file)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +148,7 @@ func readSize(file *os.File) (uint64, error) {
 // Recover from a crash and populate in-memory hashmap from existing file
 func (db *DB) Recover() error {
 	// start reading file at beginning
-	_, err := db.fileRead.Seek(0, 0)
+	_, err := db.file.Seek(0, 0)
 	if err != nil {
 		return fmt.Errorf("file seek error %v", err)
 	}
@@ -161,7 +160,7 @@ func (db *DB) Recover() error {
 func (db *DB) readFileToMap() error {
 	offset := int64(0)
 	for i := 0; i < 8; i++ {
-		entity, size, err := readFileToPbEntity(db.fileRead)
+		entity, size, err := readFileToPbEntity(db.file)
 		if err != nil {
 			return err
 		}
@@ -191,28 +190,19 @@ func readPbData(file *os.File, lengthOf uint64) (*pb.Entity, error) {
 	return entity, nil
 }
 
-func openFileWrite(filename string) *os.File {
-	fileWrite, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY, 0644)
+func openFile(name string) *os.File {
+	f, err := os.OpenFile(name, os.O_CREATE|os.O_RDWR, 0644)
 	if err != nil {
-		log.Fatalf("error file opening for write")
+		log.Fatalf("error file opening: %v", err)
 	}
-	return fileWrite
-}
-
-func openFileRead(filename string) *os.File {
-	fileRead, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-	if err != nil {
-		log.Fatalf("error file opening for read")
-	}
-	return fileRead
+	return f
 }
 
 // NewDB return a new initialized DB
 func NewDB(filename string) *DB {
 	db := &DB{
 		filename:  filename,
-		fileWrite: openFileWrite(filename),
-		fileRead:  openFileRead(filename),
+		file:      openFile(filename),
 		offsetMap: make(map[string]int64),
 		queryChan: make(chan *pb.Entity),
 		errChan:   make(chan error),
