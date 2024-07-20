@@ -172,11 +172,10 @@ func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 
 // NewDB returns a new initialized DB
 func NewDB(filename string) *DB {
-	c := make(chan *SetRequest)
 	db := &DB{
 		file:              openFile(filename),
 		offsetMap:         make(map[string]int64),
-		SetRequestChannel: c,
+		SetRequestChannel: make(chan *SetRequest),
 	}
 
 	err := db.Recover()
@@ -186,11 +185,11 @@ func NewDB(filename string) *DB {
 
 	// start single background thread for SET request in order to prevent
 	// concurrency issues during save.
-	go func(queryChan <-chan *SetRequest) {
-		for request := range queryChan {
+	go func() {
+		for request := range db.SetRequestChannel {
 			request.ResultChannel <- db.set(request.Entity)
 		}
-	}(c)
+	}()
 
 	return db
 }
@@ -202,3 +201,9 @@ func openFile(name string) *os.File {
 	}
 	return file
 }
+
+// type pbSetFunc func(*pb.Entity) error
+
+// type pbSetter struct {
+
+// }
