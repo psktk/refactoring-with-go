@@ -21,9 +21,9 @@ type SetRequest struct {
 
 // DB type
 type DB struct {
-	file              *os.File
-	offsetMap         map[string]int64
-	SetRequestChannel chan *SetRequest
+	file      *os.File
+	offsetMap map[string]int64
+	setter    *pbSetter
 }
 
 func writeBinaryBufferLength(data []byte) *bytes.Buffer {
@@ -58,9 +58,7 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 }
 
 func (db *DB) Set(entity *pb.Entity) error {
-	c := make(chan error)
-	db.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
-	return <-c
+	return db.setter.Set(&SetRequest{Entity: entity, ResultChannel: make(chan error)})
 }
 
 // Set / stores a key-value pair in the database
@@ -173,23 +171,15 @@ func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 // NewDB returns a new initialized DB
 func NewDB(filename string) *DB {
 	db := &DB{
-		file:              openFile(filename),
-		offsetMap:         make(map[string]int64),
-		SetRequestChannel: make(chan *SetRequest),
+		file:      openFile(filename),
+		offsetMap: make(map[string]int64),
 	}
+	db.setter = NewPBSetter(db.set)
 
 	err := db.Recover()
 	if err != nil {
 		log.Fatalf("error recovering from given filename: %v", err)
 	}
-
-	// start single background thread for SET request in order to prevent
-	// concurrency issues during save.
-	go func() {
-		for request := range db.SetRequestChannel {
-			request.ResultChannel <- db.set(request.Entity)
-		}
-	}()
 
 	return db
 }
@@ -202,8 +192,29 @@ func openFile(name string) *os.File {
 	return file
 }
 
-// type pbSetFunc func(*pb.Entity) error
+type pbSetFunc func(*pb.Entity) error
 
-// type pbSetter struct {
+type pbSetter struct {
+	SetRequestChannel chan *SetRequest
+}
 
-// }
+func NewPBSetter(setFunc pbSetFunc) *pbSetter {
+	s := &pbSetter{
+		SetRequestChannel: make(chan *SetRequest),
+	}
+
+	// start single background thread for SET request in order to prevent
+	// concurrency issues during save.
+	go func() {
+		for request := range s.SetRequestChannel {
+			request.ResultChannel <- setFunc(request.Entity)
+		}
+	}()
+
+	return s
+}
+
+func (s *pbSetter) Set(request *SetRequest) error {
+	s.SetRequestChannel <- request
+	return <-request.ResultChannel
+}
