@@ -184,7 +184,7 @@ func NewDB(filename string) *DB {
 
 	err = db.Recover()
 	if err != nil {
-		panic("error recovering from given filename: " + err.Error())
+		log.Fatalf("error recovering from given filename: %v", err)
 	}
 
 	// start single background thread for SET request in order to prevent
