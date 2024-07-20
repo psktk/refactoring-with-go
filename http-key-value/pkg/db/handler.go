@@ -14,10 +14,10 @@ import (
 // NewMainHandler creates all http handlers
 func NewMainHandler(filename string) http.Handler {
 	r := http.NewServeMux()
-	mydb := NewDb(filename)
-	service := NewService(mydb)
-	myhandler := NewHandler(service)
-	r.Handle("/db/", ErrorMiddleware(myhandler.HandleDb))
+	db := NewDb(filename)
+	s := NewService(db)
+	h := NewHandler(s)
+	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
 	r.HandleFunc("/healthz", okHandler)
 	r.HandleFunc("/readyz", okHandler)
 	r.Handle("/version", ErrorMiddleware(versionHandler))
