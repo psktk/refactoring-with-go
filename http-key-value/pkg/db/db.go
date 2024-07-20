@@ -19,8 +19,8 @@ type SetRequest struct {
 	ResultChannel chan error
 }
 
-// Db type
-type Db struct {
+// DB type
+type DB struct {
 	filename          string
 	fileWrite         *os.File
 	fileRead          *os.File
@@ -38,7 +38,7 @@ func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	return buf
 }
 
-func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
+func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 	entityBytes, err := proto.Marshal(entity)
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
@@ -59,14 +59,14 @@ func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 	return offset, nil
 }
 
-func (db *Db) Set(entity *pb.Entity) error {
+func (db *DB) Set(entity *pb.Entity) error {
 	c := make(chan error)
 	db.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
 	return <-c
 }
 
 // Set / stores a key-value pair in the database
-func (db *Db) set(entity *pb.Entity) error {
+func (db *DB) set(entity *pb.Entity) error {
 	offset, err := db.pbAppend(entity)
 	if err != nil {
 		return err
@@ -76,7 +76,7 @@ func (db *Db) set(entity *pb.Entity) error {
 }
 
 // Delete an entry for given key from database
-func (db *Db) Delete(key string) error {
+func (db *DB) Delete(key string) error {
 	entity := &pb.Entity{Tombstone: true, Key: key}
 	offset, err := db.pbAppend(entity)
 	if err != nil {
@@ -87,7 +87,7 @@ func (db *Db) Delete(key string) error {
 }
 
 // Get a key-value pair from the database
-func (db *Db) Get(key string) (*pb.Entity, error) {
+func (db *DB) Get(key string) (*pb.Entity, error) {
 	offset, ok := db.offsetMap[key]
 	if !ok {
 		return nil, nil
@@ -110,7 +110,7 @@ func (db *Db) Get(key string) (*pb.Entity, error) {
 	return entity, nil
 }
 
-func (db *Db) readSize() (uint64, error) {
+func (db *DB) readSize() (uint64, error) {
 	intsize := 8
 	byteBuffer := make([]byte, intsize)
 	_, err := db.fileRead.Read(byteBuffer)
@@ -127,7 +127,7 @@ func (db *Db) readSize() (uint64, error) {
 }
 
 // Recover from a crash and populate in-memory hashmap from existing file
-func (db *Db) Recover() error {
+func (db *DB) Recover() error {
 	// start reading file at beginning
 	offset := int64(0)
 	_, err := db.fileRead.Seek(offset, 0)
@@ -156,7 +156,7 @@ func (db *Db) Recover() error {
 	return nil
 }
 
-func (db *Db) readPbData(lengthOf uint64) (*pb.Entity, error) {
+func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 	dataBuf := make([]byte, lengthOf)
 	_, err := db.fileRead.Read(dataBuf)
 	if err != nil {
@@ -172,8 +172,8 @@ func (db *Db) readPbData(lengthOf uint64) (*pb.Entity, error) {
 	return entity, nil
 }
 
-// NewDb return a new intialized Db
-func NewDb(filename string) *Db {
+// NewDB return a new intialized Db
+func NewDB(filename string) *DB {
 	fileWrite, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		log.Fatalf("error file opening for write")
@@ -185,7 +185,7 @@ func NewDb(filename string) *Db {
 	offsetMap := make(map[string]int64)
 
 	c := make(chan *SetRequest)
-	db := &Db{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap, SetRequestChannel: c}
+	db := &DB{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap, SetRequestChannel: c}
 
 	err = db.Recover()
 	if err != nil {
