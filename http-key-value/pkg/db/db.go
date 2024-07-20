@@ -21,9 +21,6 @@ type SetRequest struct {
 
 // DB type
 type DB struct {
-	filename          string
-	fileWrite         *os.File
-	fileRead          *os.File
 	file              *os.File
 	offsetMap         map[string]int64
 	SetRequestChannel chan *SetRequest
@@ -175,15 +172,6 @@ func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 
 // NewDB return a new intialized Db
 func NewDB(filename string) *DB {
-	fileWrite, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		log.Fatalf("error file opening for write")
-	}
-	fileRead, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-	if err != nil {
-		log.Fatalf("error file opening for read")
-	}
-
 	file, err := os.OpenFile(filename, os.O_CREATE|os.O_RDWR, 0644)
 	if err != nil {
 		log.Fatalf("error file opening: %v", err)
@@ -192,7 +180,7 @@ func NewDB(filename string) *DB {
 	offsetMap := make(map[string]int64)
 
 	c := make(chan *SetRequest)
-	db := &DB{filename: filename, fileWrite: fileWrite, fileRead: fileRead, file: file, offsetMap: offsetMap, SetRequestChannel: c}
+	db := &DB{file: file, offsetMap: offsetMap, SetRequestChannel: c}
 
 	err = db.Recover()
 	if err != nil {
