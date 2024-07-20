@@ -170,14 +170,14 @@ func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 	return entity, nil
 }
 
-// NewDB return a new intialized Db
+// NewDB returns a new initialized DB
 func NewDB(filename string) *DB {
-	file := openFile(filename)
-
-	offsetMap := make(map[string]int64)
-
 	c := make(chan *SetRequest)
-	db := &DB{file: file, offsetMap: offsetMap, SetRequestChannel: c}
+	db := &DB{
+		file:              openFile(filename),
+		offsetMap:         make(map[string]int64),
+		SetRequestChannel: c,
+	}
 
 	err := db.Recover()
 	if err != nil {
