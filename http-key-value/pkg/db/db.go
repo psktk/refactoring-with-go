@@ -12,6 +12,13 @@ import (
 	"github.com/golang/protobuf/proto"
 )
 
+// SetRequest is input for the worker non-buffered channel. Response will be
+// send to the resultChannel
+type SetRequest struct {
+	Entity        *pb.Entity
+	ResultChannel chan error
+}
+
 // Db type
 type Db struct {
 	filename          string
