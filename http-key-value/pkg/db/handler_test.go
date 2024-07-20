@@ -74,3 +74,28 @@ func TestSingleHttpSetAndGet(t *testing.T) {
 		t.Fatalf("body expected %s, got %s", value, body)
 	}
 }
+
+func TestHealthAndReady(t *testing.T) {
+	// setup
+	before(testdb)
+	defer teardown(testdb)
+	r := NewMainHandler(testdb)
+	srv := httptest.NewServer(r)
+
+	// act
+	resp, err := http.Get(fmt.Sprintf("%s/healthz", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("statusCode expected %d, got %d", http.StatusOK, resp.StatusCode)
+	}
+
+	resp, err = http.Get(fmt.Sprintf("%s/readyz", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("statusCode expected %d, got %d", http.StatusOK, resp.StatusCode)
+	}
+}
