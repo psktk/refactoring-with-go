@@ -12,13 +12,6 @@ import (
 	"github.com/golang/protobuf/proto"
 )
 
-// SetRequest is input for the worker non-buffered channel. Response will be
-// send to the resultChannel
-type SetRequest struct {
-	Entity        *pb.Entity
-	ResultChannel chan error
-}
-
 // DB type
 type DB struct {
 	file      *os.File
@@ -195,16 +188,14 @@ func openFile(name string) *os.File {
 type pbSetFunc func(*pb.Entity) error
 
 type pbSetter struct {
-	SetRequestChannel chan *SetRequest
-	entityCh          chan *pb.Entity
-	errCh             chan error
+	entityCh chan *pb.Entity
+	errCh    chan error
 }
 
 func NewPBSetter(setFunc pbSetFunc) *pbSetter {
 	s := &pbSetter{
-		SetRequestChannel: make(chan *SetRequest),
-		entityCh:          make(chan *pb.Entity),
-		errCh:             make(chan error),
+		entityCh: make(chan *pb.Entity),
+		errCh:    make(chan error),
 	}
 
 	// start single background thread for SET request in order to prevent
