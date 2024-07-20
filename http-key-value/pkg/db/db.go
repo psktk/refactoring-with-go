@@ -58,7 +58,7 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 }
 
 func (db *DB) Set(entity *pb.Entity) error {
-	return db.setter.Set(&SetRequest{Entity: entity, ResultChannel: make(chan error)})
+	return db.setter.Set(entity)
 }
 
 // Set / stores a key-value pair in the database
@@ -196,25 +196,29 @@ type pbSetFunc func(*pb.Entity) error
 
 type pbSetter struct {
 	SetRequestChannel chan *SetRequest
+	entityCh          chan *pb.Entity
+	errCh             chan error
 }
 
 func NewPBSetter(setFunc pbSetFunc) *pbSetter {
 	s := &pbSetter{
 		SetRequestChannel: make(chan *SetRequest),
+		entityCh:          make(chan *pb.Entity),
+		errCh:             make(chan error),
 	}
 
 	// start single background thread for SET request in order to prevent
 	// concurrency issues during save.
 	go func() {
-		for request := range s.SetRequestChannel {
-			request.ResultChannel <- setFunc(request.Entity)
+		for entity := range s.entityCh {
+			s.errCh <- setFunc(entity)
 		}
 	}()
 
 	return s
 }
 
-func (s *pbSetter) Set(request *SetRequest) error {
-	s.SetRequestChannel <- request
-	return <-request.ResultChannel
+func (s *pbSetter) Set(entity *pb.Entity) error {
+	s.entityCh <- entity
+	return <-s.errCh
 }
