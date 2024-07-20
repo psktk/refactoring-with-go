@@ -2,11 +2,15 @@ package db
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
+	"io"
 	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestSingleHttpDelete(t *testing.T) {
@@ -98,4 +102,39 @@ func TestHealthAndReady(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("statusCode expected %d, got %d", http.StatusOK, resp.StatusCode)
 	}
+}
+
+func TestVersionHandler(t *testing.T) {
+	// setup
+	before(testdb)
+	defer teardown(testdb)
+	r := NewMainHandler(testdb)
+	srv := httptest.NewServer(r)
+
+	// act
+	resp, err := http.Get(fmt.Sprintf("%s/version", srv.URL))
+	if err != nil {
+		t.Fatalf("error http GET %v", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("statusCode expected %d, got %d", http.StatusOK, resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("error io.ReadAll: %v", err)
+	}
+	defer resp.Body.Close()
+
+	info := map[string]interface{}{}
+	err = json.Unmarshal(body, &info)
+	if err != nil {
+		t.Fatalf("error json.Unmarshal: %v", err)
+	}
+
+	assert.Equal(t, "application/json", resp.Header.Get("Content-Type"))
+	assert.Len(t, info, 3)
+	assert.Contains(t, info, "buildTime")
+	assert.Contains(t, info, "commit")
+	assert.Contains(t, info, "release")
 }
