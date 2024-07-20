@@ -101,14 +101,16 @@ func getID(s string) (string, error) {
 
 // HandleDb handles all http routes
 func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
-	if r.Method == "GET" {
+	switch r.Method {
+	case http.MethodGet:
 		return h.getHandler(w, r)
-	} else if r.Method == "POST" {
+	case http.MethodPost:
 		return h.setHandler(w, r)
-	} else if r.Method == "DELETE" {
+	case http.MethodDelete:
 		return h.deleteHandler(w, r)
+	default:
+		return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "NOT FOUND")
 	}
-	return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "NOT FOUND")
 }
 
 func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
