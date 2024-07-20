@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -72,7 +71,10 @@ func TestSingleHttpSetAndGet(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("statusCode expected %d, got %d", http.StatusOK, resp.StatusCode)
 	}
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("error io.ReadAll: %v", err)
+	}
 	defer resp.Body.Close()
 	if string(body) != string(value) {
 		t.Fatalf("body expected %s, got %s", value, body)
