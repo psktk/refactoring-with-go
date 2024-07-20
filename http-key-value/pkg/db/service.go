@@ -18,7 +18,7 @@ type SetRequest struct {
 // NewService creates a new db-service based on the given db reference
 func NewService(db *Db) *Service {
 	c := make(chan *SetRequest)
-	service := &Service{db: db, SetRequestChannel: c}
+	s := &Service{db: db, SetRequestChannel: c}
 
 	err := db.Recover()
 	if err != nil {
@@ -29,18 +29,18 @@ func NewService(db *Db) *Service {
 	// concurrency issues during save.
 	go func(queryChan <-chan *SetRequest) {
 		for request := range queryChan {
-			err := service.db.Set(request.Entity)
+			err := s.db.Set(request.Entity)
 			request.ResultChannel <- err
 		}
 	}(c)
 
-	return service
+	return s
 }
 
 // Set and stores given entity
-func (service *Service) Set(entity *pb.Entity) error {
+func (s *Service) Set(entity *pb.Entity) error {
 	c := make(chan error)
-	service.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
+	s.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
 	err := <-c
 	if err != nil {
 		return err
@@ -49,8 +49,8 @@ func (service *Service) Set(entity *pb.Entity) error {
 }
 
 // Get entity from database with given key
-func (service *Service) Get(key string) (*pb.Entity, error) {
-	entity, err := service.db.Get(key)
+func (s *Service) Get(key string) (*pb.Entity, error) {
+	entity, err := s.db.Get(key)
 	if err != nil {
 		return nil, err
 	}
@@ -58,8 +58,8 @@ func (service *Service) Get(key string) (*pb.Entity, error) {
 }
 
 // Delete entity with given key from database
-func (service *Service) Delete(key string) error {
-	err := service.db.Delete(key)
+func (s *Service) Delete(key string) error {
+	err := s.db.Delete(key)
 	if err != nil {
 		return err
 	}
