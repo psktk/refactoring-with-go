@@ -14,10 +14,11 @@ import (
 
 // Db type
 type Db struct {
-	filename  string
-	fileWrite *os.File
-	fileRead  *os.File
-	offsetMap map[string]int64
+	filename          string
+	fileWrite         *os.File
+	fileRead          *os.File
+	offsetMap         map[string]int64
+	SetRequestChannel chan *SetRequest
 }
 
 func writeBinaryBufferLength(data []byte) *bytes.Buffer {
@@ -54,8 +55,14 @@ func (db *Db) pbAppend(entity *pb.Entity) (int64, error) {
 	return offset, nil
 }
 
-// Set / stores a key-value pair in the database
 func (db *Db) Set(entity *pb.Entity) error {
+	c := make(chan error)
+	db.SetRequestChannel <- &SetRequest{Entity: entity, ResultChannel: c}
+	return <-c
+}
+
+// Set / stores a key-value pair in the database
+func (db *Db) set(entity *pb.Entity) error {
 	offset, err := db.pbAppend(entity)
 	if err != nil {
 		return err
@@ -172,6 +179,22 @@ func NewDb(filename string) *Db {
 		log.Fatalf("error file opening for read")
 	}
 	offsetMap := make(map[string]int64)
-	db := &Db{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap}
+
+	c := make(chan *SetRequest)
+	db := &Db{filename: filename, fileWrite: fileWrite, fileRead: fileRead, offsetMap: offsetMap, SetRequestChannel: c}
+
+	err = db.Recover()
+	if err != nil {
+		panic("error recovering from given filename: " + err.Error())
+	}
+
+	// start single background thread for SET request in order to prevent
+	// concurrency issues during save.
+	go func(queryChan <-chan *SetRequest) {
+		for request := range queryChan {
+			request.ResultChannel <- db.set(request.Entity)
+		}
+	}(c)
+
 	return db
 }
