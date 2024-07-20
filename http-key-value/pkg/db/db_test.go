@@ -2,6 +2,7 @@ package db
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"reflect"
 	"strconv"
@@ -25,14 +26,14 @@ func clean(filename string) error {
 func before(filename string) {
 	err := clean(filename)
 	if err != nil {
-		// panic("could not delete db file")
+		log.Print("setup: could not delete db file: ", err)
 	}
 }
 
 func teardown(filename string) {
 	err := clean(filename)
 	if err != nil {
-		// panic("could not delete db file")
+		log.Fatal("teardown: could not delete db file: ", err)
 	}
 }
 
@@ -79,6 +80,9 @@ func TestMultipleGet(t *testing.T) {
 		t.Fatalf("error getting entity %v", err)
 	}
 	readEntity1, err := db.Get(key1)
+	if err != nil {
+		t.Fatalf("error getting entity %v", err)
+	}
 	if !reflect.DeepEqual(entity, readEntity) {
 		t.Fatalf("expected %v, got %v", entity, readEntity)
 	}
@@ -100,6 +104,9 @@ func TestSingleDelete(t *testing.T) {
 		t.Fatalf("error append")
 	}
 	err = db.Delete(key)
+	if err != nil {
+		t.Fatalf("error deleting entity %v", err)
+	}
 	readEntity, err := db.Get(key)
 	if readEntity != nil || err != nil {
 		t.Fatalf("readEntity expected nil, got %v", readEntity)
