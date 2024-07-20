@@ -172,17 +172,14 @@ func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
 
 // NewDB return a new intialized Db
 func NewDB(filename string) *DB {
-	file, err := os.OpenFile(filename, os.O_CREATE|os.O_RDWR, 0644)
-	if err != nil {
-		log.Fatalf("error file opening: %v", err)
-	}
+	file := openFile(filename)
 
 	offsetMap := make(map[string]int64)
 
 	c := make(chan *SetRequest)
 	db := &DB{file: file, offsetMap: offsetMap, SetRequestChannel: c}
 
-	err = db.Recover()
+	err := db.Recover()
 	if err != nil {
 		log.Fatalf("error recovering from given filename: %v", err)
 	}
@@ -196,4 +193,12 @@ func NewDB(filename string) *DB {
 	}(c)
 
 	return db
+}
+
+func openFile(name string) *os.File {
+	file, err := os.OpenFile(name, os.O_CREATE|os.O_RDWR, 0644)
+	if err != nil {
+		log.Fatalf("error file opening: %v", err)
+	}
+	return file
 }
