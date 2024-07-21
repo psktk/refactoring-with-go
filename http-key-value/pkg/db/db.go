@@ -85,12 +85,14 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 func (db *DB) Recover() error {
 	// start reading file at beginning
 	offset := int64(0)
-	_, err := db.file.Seek(offset, 0)
-	if err != nil {
-		return fmt.Errorf("file seek error %v", err)
-	}
+
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
+		_, err := db.file.Seek(offset, 0)
+		if err != nil {
+			return fmt.Errorf("file seek error %v", err)
+		}
+
 		size, err := db.file.ReadSize()
 		if err != nil && err == io.EOF {
 			break
