@@ -11,6 +11,7 @@ import (
 type storage interface {
 	Seek(offset int64, whence int) (int64, error)
 	Write(b []byte) (int, error)
+	ReadSize() (uint64, error)
 	Read(b []byte) (int, error)
 }
 
@@ -61,6 +62,21 @@ func (f *file) Write(b []byte) (int, error) {
 	}
 
 	return n, nil
+}
+
+func (f *file) ReadSize() (uint64, error) {
+	byteBuffer := make([]byte, 8)
+	_, err := f.file.Read(byteBuffer)
+	if err != nil {
+		return 0, err
+	}
+	var b = bytes.NewReader(byteBuffer)
+	var size uint64
+	err = binary.Read(b, binary.LittleEndian, &size)
+	if err != nil {
+		return 0, err
+	}
+	return size, nil
 }
 
 func (f *file) Read(b []byte) (int, error) {

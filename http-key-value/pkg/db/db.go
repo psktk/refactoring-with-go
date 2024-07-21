@@ -1,8 +1,6 @@
 package db
 
 import (
-	"bytes"
-	"encoding/binary"
 	"fmt"
 	"io"
 	"log"
@@ -69,7 +67,7 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
-	size, err := db.readSize()
+	size, err := db.file.ReadSize()
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
@@ -83,22 +81,6 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 	return entity, nil
 }
 
-func (db *DB) readSize() (uint64, error) {
-	intsize := 8
-	byteBuffer := make([]byte, intsize)
-	_, err := db.file.Read(byteBuffer)
-	if err != nil {
-		return 0, err
-	}
-	var b = bytes.NewReader(byteBuffer)
-	var readSize uint64
-	err = binary.Read(b, binary.LittleEndian, &readSize)
-	if err != nil {
-		return 0, err
-	}
-	return readSize, nil
-}
-
 // Recover from a crash and populate in-memory hashmap from existing file
 func (db *DB) Recover() error {
 	// start reading file at beginning
@@ -109,7 +91,7 @@ func (db *DB) Recover() error {
 	}
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
-		size, err := db.readSize()
+		size, err := db.file.ReadSize()
 		if err != nil && err == io.EOF {
 			break
 		}
