@@ -11,7 +11,7 @@ import (
 
 // DB type
 type DB struct {
-	file      storage
+	storage   storage
 	offsetMap map[string]int64
 	setter    *pbSetter
 }
@@ -22,7 +22,7 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
 
-	offset, err := db.file.Write(entityBytes)
+	offset, err := db.storage.Write(entityBytes)
 	if err != nil {
 		return 0, err
 	}
@@ -61,7 +61,7 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 		return nil, nil
 	}
 
-	dataBuf, err := db.file.Read(offset)
+	dataBuf, err := db.storage.Read(offset)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ func (db *DB) Recover() error {
 
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
-		dataBuf, err := db.file.Read(offset)
+		dataBuf, err := db.storage.Read(offset)
 		if err == io.EOF {
 			break
 		}
@@ -116,7 +116,7 @@ func toPBEntity(bytes []byte) (*pb.Entity, error) {
 // NewDB returns a new initialized DB
 func NewDB(filename string) *DB {
 	db := &DB{
-		file:      NewFile(filename),
+		storage:   NewFile(filename),
 		offsetMap: make(map[string]int64),
 	}
 	db.setter = NewPBSetter(db.set)
