@@ -12,7 +12,6 @@ import (
 type storage interface {
 	Seek(offset int64, whence int) (int64, error)
 	Write(b []byte) (int, error)
-	ReadSize() (uint64, error)
 	Read(offset int64) ([]byte, error)
 }
 
@@ -65,7 +64,7 @@ func (f *file) Write(b []byte) (int, error) {
 	return n, nil
 }
 
-func (f *file) ReadSize() (uint64, error) {
+func (f *file) readSize() (uint64, error) {
 	byteBuffer := make([]byte, 8)
 	_, err := f.file.Read(byteBuffer)
 	if err != nil {
@@ -86,7 +85,7 @@ func (f *file) Read(offset int64) ([]byte, error) {
 		return nil, fmt.Errorf("file seek error %v", err)
 	}
 
-	size, err := f.ReadSize()
+	size, err := f.readSize()
 	if err == io.EOF {
 		return nil, io.EOF
 	}
