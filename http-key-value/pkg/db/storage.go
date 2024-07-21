@@ -10,8 +10,7 @@ import (
 )
 
 type storage interface {
-	Seek(offset int64, whence int) (int64, error)
-	Write(b []byte) (int, error)
+	Write(b []byte) (offset int64, err error)
 	Read(offset int64) ([]byte, error)
 }
 
@@ -31,14 +30,6 @@ func NewFile(name string) *file {
 	return &file{file: openFile(name)}
 }
 
-func (f *file) Seek(offset int64, whence int) (int64, error) {
-	offset, err := f.file.Seek(offset, whence)
-	if err != nil {
-		return 0, err
-	}
-	return offset, nil
-}
-
 func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	var length = uint64(len(data))
 	buf := new(bytes.Buffer)
@@ -49,19 +40,24 @@ func writeBinaryBufferLength(data []byte) *bytes.Buffer {
 	return buf
 }
 
-func (f *file) Write(b []byte) (int, error) {
+func (f *file) Write(b []byte) (offset int64, err error) {
+	offset, err = f.file.Seek(0, 2)
+	if err != nil {
+		return 0, fmt.Errorf("file seek error %v", err)
+	}
+
 	byteBuffer := writeBinaryBufferLength(b)
-	_, err := byteBuffer.Write(b)
+	_, err = byteBuffer.Write(b)
 	if err != nil {
 		return 0, fmt.Errorf("error writing byte buffer %v", err)
 	}
 
-	n, err := f.file.Write(byteBuffer.Bytes())
+	_, err = f.file.Write(byteBuffer.Bytes())
 	if err != nil {
 		return 0, fmt.Errorf("entity data file write error %v", err)
 	}
 
-	return n, nil
+	return
 }
 
 func (f *file) readSize() (uint64, error) {

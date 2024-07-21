@@ -21,11 +21,8 @@ func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
-	offset, err := db.file.Seek(0, 2)
-	if err != nil {
-		return 0, fmt.Errorf("file seek error %v", err)
-	}
-	_, err = db.file.Write(entityBytes)
+
+	offset, err := db.file.Write(entityBytes)
 	if err != nil {
 		return 0, err
 	}
