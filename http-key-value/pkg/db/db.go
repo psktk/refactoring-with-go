@@ -71,10 +71,21 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read size error, %v", err)
 	}
-	entity, err := db.readPbData(size)
+
+	dataBuf := make([]byte, size)
+	_, err = db.file.Read(dataBuf)
+	if err != nil && err == io.EOF {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("key readData error, %v", err)
 	}
+
+	entity, err := toPBEntity(dataBuf)
+	if err != nil {
+		return nil, err
+	}
+
 	if entity.Tombstone {
 		return nil, nil
 	}
@@ -100,28 +111,30 @@ func (db *DB) Recover() error {
 		if err != nil {
 			return fmt.Errorf("read size error, %v", err)
 		}
-		entity, err := db.readPbData(size)
+
+		dataBuf := make([]byte, size)
+		_, err = db.file.Read(dataBuf)
 		if err != nil && err == io.EOF {
 			break
 		}
 		if err != nil {
 			return fmt.Errorf("key readData error, %v", err)
 		}
+
+		entity, err := toPBEntity(dataBuf)
+		if err != nil {
+			return err
+		}
+
 		db.offsetMap[entity.Key] = offset
-		offset += int64(size) + int64(8) // calculate next offset
+		offset += int64(len(dataBuf)) + int64(8) // calculate next offset
 	}
 	return nil
 }
 
-func (db *DB) readPbData(lengthOf uint64) (*pb.Entity, error) {
-	dataBuf := make([]byte, lengthOf)
-	_, err := db.file.Read(dataBuf)
-	if err != nil {
-		return nil, err
-	}
-
+func toPBEntity(bytes []byte) (*pb.Entity, error) {
 	entity := &pb.Entity{}
-	err = proto.Unmarshal(dataBuf, entity)
+	err := proto.Unmarshal(bytes, entity)
 
 	if err != nil {
 		return nil, fmt.Errorf("proto unmarshal error %v", err)
