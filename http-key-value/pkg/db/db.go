@@ -63,22 +63,10 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 	if !ok {
 		return nil, nil
 	}
-	_, err := db.file.Seek(offset, 0)
-	if err != nil {
-		return nil, fmt.Errorf("file seek error %v", err)
-	}
-	size, err := db.file.ReadSize()
-	if err != nil {
-		return nil, fmt.Errorf("read size error, %v", err)
-	}
 
-	dataBuf := make([]byte, size)
-	_, err = db.file.Read(dataBuf)
-	if err != nil && err == io.EOF {
-		return nil, nil
-	}
+	dataBuf, err := db.file.Read(offset)
 	if err != nil {
-		return nil, fmt.Errorf("key readData error, %v", err)
+		return nil, err
 	}
 
 	entity, err := toPBEntity(dataBuf)
@@ -99,26 +87,12 @@ func (db *DB) Recover() error {
 
 	// run through all key-value pairs and populate in-memory hashmap
 	for i := 0; i < 8; i++ {
-		_, err := db.file.Seek(offset, 0)
-		if err != nil {
-			return fmt.Errorf("file seek error %v", err)
-		}
-
-		size, err := db.file.ReadSize()
-		if err != nil && err == io.EOF {
+		dataBuf, err := db.file.Read(offset)
+		if err == io.EOF {
 			break
 		}
 		if err != nil {
-			return fmt.Errorf("read size error, %v", err)
-		}
-
-		dataBuf := make([]byte, size)
-		_, err = db.file.Read(dataBuf)
-		if err != nil && err == io.EOF {
-			break
-		}
-		if err != nil {
-			return fmt.Errorf("key readData error, %v", err)
+			return err
 		}
 
 		entity, err := toPBEntity(dataBuf)

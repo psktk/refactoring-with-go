@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"io"
 	"log"
 	"os"
 )
@@ -12,7 +13,7 @@ type storage interface {
 	Seek(offset int64, whence int) (int64, error)
 	Write(b []byte) (int, error)
 	ReadSize() (uint64, error)
-	Read(b []byte) (int, error)
+	Read(offset int64) ([]byte, error)
 }
 
 type file struct {
@@ -79,10 +80,28 @@ func (f *file) ReadSize() (uint64, error) {
 	return size, nil
 }
 
-func (f *file) Read(b []byte) (int, error) {
-	n, err := f.file.Read(b)
+func (f *file) Read(offset int64) ([]byte, error) {
+	_, err := f.file.Seek(offset, 0)
 	if err != nil {
-		return 0, err
+		return nil, fmt.Errorf("file seek error %v", err)
 	}
-	return n, nil
+
+	size, err := f.ReadSize()
+	if err == io.EOF {
+		return nil, io.EOF
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read size error, %v", err)
+	}
+
+	dataBuf := make([]byte, size)
+	_, err = f.file.Read(dataBuf)
+	if err == io.EOF {
+		return nil, io.EOF
+	}
+	if err != nil {
+		return nil, fmt.Errorf("key readData error, %v", err)
+	}
+
+	return dataBuf, nil
 }
