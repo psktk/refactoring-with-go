@@ -18,33 +18,18 @@ type DB struct {
 	setter    *pbSetter
 }
 
-func writeBinaryBufferLength(data []byte) *bytes.Buffer {
-	var length = uint64(len(data))
-	buf := new(bytes.Buffer)
-	err := binary.Write(buf, binary.LittleEndian, length)
-	if err != nil {
-		log.Fatalf("error writing data length %v", err)
-	}
-	return buf
-}
-
 func (db *DB) pbAppend(entity *pb.Entity) (int64, error) {
 	entityBytes, err := proto.Marshal(entity)
 	if err != nil {
 		return 0, fmt.Errorf("pb marshall error %v", err)
 	}
-	byteBuffer := writeBinaryBufferLength(entityBytes)
 	offset, err := db.file.Seek(0, 2)
 	if err != nil {
 		return 0, fmt.Errorf("file seek error %v", err)
 	}
-	_, err = byteBuffer.Write(entityBytes)
+	_, err = db.file.Write(entityBytes)
 	if err != nil {
-		return 0, fmt.Errorf("error writing byte buffer %v", err)
-	}
-	_, err = db.file.Write(byteBuffer.Bytes())
-	if err != nil {
-		return 0, fmt.Errorf("entity data file write error %v", err)
+		return 0, err
 	}
 	return offset, nil
 }
