@@ -129,7 +129,7 @@ func TestSingleRecover(t *testing.T) {
 	// clear map
 	db.offsetMap = make(map[string]int64)
 
-	err = db.Recover()
+	err = db.recover()
 	if err != nil {
 		t.Fatalf("error recovering %v", err)
 	}
@@ -165,7 +165,7 @@ func TestSingleRecoverWithDelete(t *testing.T) {
 	// clear map
 	db.offsetMap = make(map[string]int64)
 
-	err = db.Recover()
+	err = db.recover()
 	if err != nil {
 		t.Fatalf("error recovering %v", err)
 	}
@@ -211,7 +211,7 @@ func TestMultipleRecover(t *testing.T) {
 	// act
 	// clear map
 	db.offsetMap = make(map[string]int64)
-	err = db.Recover()
+	err = db.recover()
 	if err != nil {
 		t.Fatalf("error recovering %v", err)
 	}

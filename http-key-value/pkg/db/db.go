@@ -77,8 +77,8 @@ func (db *DB) Get(key string) (*pb.Entity, error) {
 	return entity, nil
 }
 
-// Recover from a crash and populate in-memory hashmap from existing file
-func (db *DB) Recover() error {
+// recover from a crash and populate in-memory hashmap from existing file
+func (db *DB) recover() error {
 	// start reading file at beginning
 	offset := int64(0)
 
@@ -121,7 +121,7 @@ func NewDB(s storage) *DB {
 	}
 	db.setter = NewPBSetter(db.set)
 
-	err := db.Recover()
+	err := db.recover()
 	if err != nil {
 		log.Fatalf("error recovering from given filename: %v", err)
 	}
