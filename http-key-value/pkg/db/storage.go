@@ -9,11 +9,6 @@ import (
 	"os"
 )
 
-type storage interface {
-	Write(b []byte) (offset int64, err error)
-	Read(offset int64) ([]byte, error)
-}
-
 type file struct {
 	file *os.File
 }
