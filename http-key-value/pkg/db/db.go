@@ -114,9 +114,9 @@ func toPBEntity(bytes []byte) (*pb.Entity, error) {
 }
 
 // NewDB returns a new initialized DB
-func NewDB(filename string) *DB {
+func NewDB(s storage) *DB {
 	db := &DB{
-		storage:   NewFile(filename),
+		storage:   s,
 		offsetMap: make(map[string]int64),
 	}
 	db.setter = NewPBSetter(db.set)

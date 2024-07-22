@@ -11,9 +11,8 @@ import (
 )
 
 // NewMainHandler creates all http handlers
-func NewMainHandler(filename string) http.Handler {
+func NewMainHandler(db *DB) http.Handler {
 	r := http.NewServeMux()
-	db := NewDB(filename)
 	h := NewHandler(db)
 	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
 	r.HandleFunc("/healthz", okHandler)
