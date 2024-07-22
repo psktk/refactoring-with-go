@@ -10,8 +10,14 @@ import (
 	"github.com/anuchito/httpkeyvaluedb/pkg/version"
 )
 
+type database interface {
+	Delete(key string) error
+	Get(key string) (*pb.Entity, error)
+	Set(entity *pb.Entity) error
+}
+
 // NewMainHandler creates all http handlers
-func NewMainHandler(db *DB) http.Handler {
+func NewMainHandler(db database) http.Handler {
 	r := http.NewServeMux()
 	h := NewHandler(db)
 	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
@@ -38,7 +44,7 @@ func versionHandler(w http.ResponseWriter, r *http.Request) error {
 
 // Handler holds all http methods
 type Handler struct {
-	db *DB
+	db database
 }
 
 // HTTPError contains http status code
@@ -84,7 +90,7 @@ func responseError(w http.ResponseWriter, statusCode int, message string) {
 }
 
 // NewHandler is a constructor of all handlers
-func NewHandler(db *DB) *Handler {
+func NewHandler(db database) *Handler {
 	return &Handler{db: db}
 }
 
