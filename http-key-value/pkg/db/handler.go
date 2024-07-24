@@ -72,6 +72,10 @@ func badRequest(err error, message string) *HTTPError {
 	return NewHTTPError(err, http.StatusBadRequest, message)
 }
 
+func internalServerError(err error, message string) *HTTPError {
+	return NewHTTPError(err, http.StatusInternalServerError, message)
+}
+
 // ErrorMiddleware wraps a normal handler and converts errors to corresponding http status codes
 type ErrorMiddleware func(http.ResponseWriter, *http.Request) error
 
@@ -154,7 +158,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 	}
 	entity, err := h.db.Get(key)
 	if err != nil {
-		return NewHTTPError(err, http.StatusInternalServerError, "error GET the requested key")
+		return internalServerError(err, "error GET the requested key")
 	}
 	if entity == nil {
 		return notFound(fmt.Errorf(""), "key does not exist")
