@@ -23,6 +23,15 @@ func (e *HTTPError) Error() string {
 	return e.Message
 }
 
+func (e *HTTPError) response(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(e.StatusCode)
+	_, err := w.Write([]byte(fmt.Sprintf(`{"message":%q}`, e.Message)))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
 func notFound(err error, message string) *HTTPError {
 	return NewHTTPError(err, http.StatusNotFound, message)
 }
