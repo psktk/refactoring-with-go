@@ -64,6 +64,10 @@ func (e *HTTPError) Error() string {
 	return e.Message
 }
 
+func notFound(err error, message string) *HTTPError {
+	return NewHTTPError(err, http.StatusNotFound, message)
+}
+
 // ErrorMiddleware wraps a normal handler and converts errors to corresponding http status codes
 type ErrorMiddleware func(http.ResponseWriter, *http.Request) error
 
@@ -112,7 +116,7 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 	case http.MethodDelete:
 		return h.deleteHandler(w, r)
 	default:
-		return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "NOT FOUND")
+		return notFound(fmt.Errorf(""), "NOT FOUND")
 	}
 }
 
@@ -149,7 +153,7 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 		return NewHTTPError(err, http.StatusInternalServerError, "error GET the requested key")
 	}
 	if entity == nil {
-		return NewHTTPError(fmt.Errorf(""), http.StatusNotFound, "key does not exist")
+		return notFound(fmt.Errorf(""), "key does not exist")
 	}
 
 	if r.URL.Query().Get("format") == "json" {
