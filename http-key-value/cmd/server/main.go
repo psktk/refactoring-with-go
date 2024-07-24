@@ -18,7 +18,8 @@ func main() {
 	fmt.Println("start app...")
 	s := db.NewFile(config.Filename)
 	d := db.NewDB(s)
-	handler := db.NewMainHandler(d)
+	h := db.NewHandler(d)
+	handler := db.NewMainHandler(h)
 
 	// graceful shutdown
 	interrupt := make(chan os.Signal, 1)

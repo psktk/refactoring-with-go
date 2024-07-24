@@ -16,7 +16,7 @@ func TestSingleHttpDelete(t *testing.T) {
 	// setup
 	before(testdb)
 	defer teardown(testdb)
-	r := NewMainHandler(NewDB(NewFile(testdb)))
+	r := NewMainHandler(NewHandler(NewDB(NewFile(testdb))))
 	srv := httptest.NewServer(r)
 
 	// act
@@ -52,7 +52,7 @@ func TestSingleHttpSetAndGet(t *testing.T) {
 	// setup
 	before(testdb)
 	defer teardown(testdb)
-	r := NewMainHandler(NewDB(NewFile(testdb)))
+	r := NewMainHandler(NewHandler(NewDB(NewFile(testdb))))
 	srv := httptest.NewServer(r)
 
 	// act
@@ -85,7 +85,7 @@ func TestHealthAndReady(t *testing.T) {
 	// setup
 	before(testdb)
 	defer teardown(testdb)
-	r := NewMainHandler(NewDB(NewFile(testdb)))
+	r := NewMainHandler(NewHandler(NewDB(NewFile(testdb))))
 	srv := httptest.NewServer(r)
 
 	// act
@@ -110,7 +110,7 @@ func TestVersionHandler(t *testing.T) {
 	// setup
 	before(testdb)
 	defer teardown(testdb)
-	r := NewMainHandler(NewDB(NewFile(testdb)))
+	r := NewMainHandler(NewHandler(NewDB(NewFile(testdb))))
 	srv := httptest.NewServer(r)
 
 	// act

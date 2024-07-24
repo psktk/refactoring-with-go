@@ -17,9 +17,8 @@ type database interface {
 }
 
 // NewMainHandler creates all http handlers
-func NewMainHandler(db database) http.Handler {
+func NewMainHandler(h *Handler) http.Handler {
 	r := http.NewServeMux()
-	h := NewHandler(db)
 	r.Handle("/db/", ErrorMiddleware(h.HandleDb))
 	r.HandleFunc("/healthz", okHandler)
 	r.HandleFunc("/readyz", okHandler)
