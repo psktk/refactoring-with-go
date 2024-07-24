@@ -46,60 +46,6 @@ type Handler struct {
 	db database
 }
 
-// HTTPError contains http status code
-type HTTPError struct {
-	Err        error
-	StatusCode int
-	Message    string
-}
-
-// NewHTTPError constructor
-func NewHTTPError(err error, statusCode int, message string) *HTTPError {
-	return &HTTPError{Err: err, StatusCode: statusCode, Message: message}
-}
-
-func (e *HTTPError) Error() string {
-	// only log detailed error, don't return it to client
-	fmt.Printf(e.Err.Error() + ": " + e.Message + "\n")
-	return e.Message
-}
-
-func notFound(err error, message string) *HTTPError {
-	return NewHTTPError(err, http.StatusNotFound, message)
-}
-
-func badRequest(err error, message string) *HTTPError {
-	return NewHTTPError(err, http.StatusBadRequest, message)
-}
-
-func internalServerError(err error, message string) *HTTPError {
-	return NewHTTPError(err, http.StatusInternalServerError, message)
-}
-
-// ErrorMiddleware wraps a normal handler and converts errors to corresponding http status codes
-type ErrorMiddleware func(http.ResponseWriter, *http.Request) error
-
-func (fn ErrorMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	err := fn(w, r)
-	if err != nil {
-		switch e := err.(type) {
-		case *HTTPError:
-			responseError(w, e)
-		default:
-			responseError(w, internalServerError(fmt.Errorf(""), err.Error()))
-		}
-	}
-}
-
-func responseError(w http.ResponseWriter, e *HTTPError) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(e.StatusCode)
-	_, err := w.Write([]byte(fmt.Sprintf(`{"message":%q}`, e.Message)))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-	}
-}
-
 // NewHandler is a constructor of all handlers
 func NewHandler(db database) *Handler {
 	return &Handler{db: db}
