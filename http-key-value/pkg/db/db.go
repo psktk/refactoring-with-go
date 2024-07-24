@@ -124,7 +124,7 @@ func NewDB(s storage) *DB {
 		storage:   s,
 		offsetMap: make(map[string]int64),
 	}
-	db.setter = NewPBSetter(db.set)
+	db.setter = newPBSetter(db.set)
 
 	err := db.recover()
 	if err != nil {
@@ -141,7 +141,7 @@ type pbSetter struct {
 	errCh    chan error
 }
 
-func NewPBSetter(setFunc pbSetFunc) *pbSetter {
+func newPBSetter(setFunc pbSetFunc) *pbSetter {
 	s := &pbSetter{
 		entityCh: make(chan *pb.Entity),
 		errCh:    make(chan error),
