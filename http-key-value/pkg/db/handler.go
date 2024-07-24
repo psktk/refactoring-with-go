@@ -86,7 +86,8 @@ func (fn ErrorMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case *HTTPError:
 			responseError(w, e.StatusCode, e.Error())
 		default:
-			responseError(w, http.StatusInternalServerError, err.Error())
+			err := internalServerError(fmt.Errorf(""), err.Error())
+			responseError(w, err.StatusCode, err.Message)
 		}
 	}
 }
