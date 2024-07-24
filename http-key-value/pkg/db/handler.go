@@ -68,6 +68,10 @@ func notFound(err error, message string) *HTTPError {
 	return NewHTTPError(err, http.StatusNotFound, message)
 }
 
+func badRequest(err error, message string) *HTTPError {
+	return NewHTTPError(err, http.StatusBadRequest, message)
+}
+
 // ErrorMiddleware wraps a normal handler and converts errors to corresponding http status codes
 type ErrorMiddleware func(http.ResponseWriter, *http.Request) error
 
@@ -123,11 +127,11 @@ func (h *Handler) HandleDb(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return badRequest(err, "requested key not valid")
 	}
 
 	if r.Header.Get("Content-Type") != "application/octet-stream" {
-		return NewHTTPError(fmt.Errorf(""), http.StatusBadRequest, "Mime-Type not supported, application/octet-stream is supported")
+		return badRequest(fmt.Errorf(""), "Mime-Type not supported, application/octet-stream is supported")
 	}
 
 	body, err := io.ReadAll(r.Body)
@@ -146,7 +150,7 @@ func (h *Handler) setHandler(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return badRequest(err, "requested key not valid")
 	}
 	entity, err := h.db.Get(key)
 	if err != nil {
@@ -166,11 +170,11 @@ func (h *Handler) getHandler(w http.ResponseWriter, r *http.Request) error {
 func (h *Handler) deleteHandler(w http.ResponseWriter, r *http.Request) error {
 	key, err := getID(r.URL.Path)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key not valid")
+		return badRequest(err, "requested key not valid")
 	}
 	err = h.db.Delete(key)
 	if err != nil {
-		return NewHTTPError(err, http.StatusBadRequest, "requested key does not exist")
+		return badRequest(err, "requested key does not exist")
 	}
 	w.WriteHeader(http.StatusOK)
 	return nil
